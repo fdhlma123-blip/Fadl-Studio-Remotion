@@ -9,12 +9,18 @@ import {
 
 export type HelloWorldProps = {
   readonly titleText?: string;
+  readonly subtitleText?: string;
   readonly titleColor?: string;
+  readonly bgFrom?: string;
+  readonly bgTo?: string;
 };
 
 export const HelloWorld: React.FC<HelloWorldProps> = ({
   titleText = "Fadl Studio",
+  subtitleText = "استوديو موشن جرافيكس آلي",
   titleColor = "#00d4ff",
+  bgFrom = "#0a0e27",
+  bgTo = "#1a1f3a",
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -46,7 +52,7 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
   return (
     <AbsoluteFill
       style={{
-        background: "linear-gradient(160deg, #0a0e27 0%, #1a1f3a 60%, #2a1f5a 100%)",
+        background: `linear-gradient(160deg, ${bgFrom} 0%, ${bgTo} 100%)`,
         justifyContent: "center",
         alignItems: "center",
         padding: "0 60px",
@@ -64,7 +70,7 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
           letterSpacing: -2,
           textAlign: "center",
           lineHeight: 1.05,
-          textShadow: "0 0 60px rgba(0, 212, 255, 0.5)",
+          textShadow: `0 0 60px ${titleColor}80`,
         }}
       >
         {titleText}
@@ -75,14 +81,14 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
           transform: `translateY(${subtitleY}px)`,
           fontSize: 40,
           fontWeight: 400,
-          color: "#a0a0a0",
+          color: "#e0e0e0",
           fontFamily: "Helvetica, Arial, sans-serif",
           marginTop: 40,
           textAlign: "center",
           direction: "rtl",
         }}
       >
-        استوديو موشن جرافيكس آلي
+        {subtitleText}
       </div>
     </AbsoluteFill>
   );

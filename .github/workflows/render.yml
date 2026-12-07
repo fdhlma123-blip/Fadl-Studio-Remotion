@@ -1,4 +1,4 @@
-name: Render Video
+name: Render Videos
 on:
   push:
     branches: [main]
@@ -14,14 +14,40 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - name: Install dependencies
-        run: npm ci
+        run: npm ci || npm install
       - name: Ensure browser
         run: npx remotion browser ensure
-      - name: Render video
-        run: npx remotion render HelloWorld out/video.mp4
-      - name: Upload video
+      - name: Render all scenes (no audio)
+        run: |
+          mkdir -p out
+          for id in $(jq -r '.scenes[].id' scenes.json); do
+            echo "🎬 Rendering $id..."
+            npx remotion render "$id" "out/$id.mp4"
+          done
+      - name: Generate Arabic TTS
+        run: |
+          python3 -m pip install --quiet edge-tts
+          mkdir -p audio
+          for id in $(jq -r '.scenes[].id' scenes.json); do
+            subtitle=$(jq -r ".scenes[] | select(.id==\"$id\") | .subtitle" scenes.json)
+            voice=$(jq -r ".scenes[] | select(.id==\"$id\") | .voice" scenes.json)
+            echo "🎙️ TTS for $id (voice: $voice)..."
+            edge-tts --voice "$voice" --text "$subtitle" --write-media "audio/$id.mp3" || echo "⚠️ TTS failed for $id"
+          done
+      - name: Mux audio into videos
+        run: |
+          for id in $(jq -r '.scenes[].id' scenes.json); do
+            if [ -f "audio/$id.mp3" ]; then
+              echo "🔊 Muxing audio for $id..."
+              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" \
+                -c:v copy -c:a aac -shortest -map 0:v:0 -map 1:a:0 \
+                "out/${id}-final.mp4"
+              mv "out/${id}-final.mp4" "out/$id.mp4"
+            fi
+          done
+      - name: Upload all videos
         uses: actions/upload-artifact@v4
         with:
-          name: final-video
-          path: out/video.mp4
+          name: all-videos
+          path: out/*.mp4
           retention-days: 30

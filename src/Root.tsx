@@ -1,56 +1,30 @@
-import { Composition, Folder } from "remotion";
+import { Composition } from "remotion";
 import { HelloWorld } from "./HelloWorld";
-import { Logo } from "./HelloWorld/Logo";
-import { Title } from "./HelloWorld/Title";
+import scenesData from "../scenes.json";
 
-// Each <Composition> is an entry in the sidebar!
+const FPS = 30;
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
-      <Folder name="Elements">
+      {scenesData.scenes.map((scene) => (
         <Composition
-          id="Logo"
-          component={Logo}
-          durationInFrames={150}
-          fps={30}
+          key={scene.id}
+          id={scene.id}
+          component={HelloWorld}
+          durationInFrames={scene.durationInSeconds * FPS}
+          fps={FPS}
           width={1080}
           height={1920}
           defaultProps={{
-            logoColor1: "#91EAE4",
-            logoColor2: "#86A8E7",
+            titleText: scene.title,
+            subtitleText: scene.subtitle,
+            titleColor: scene.color,
+            bgFrom: scene.bgFrom,
+            bgTo: scene.bgTo,
           }}
         />
-        <Composition
-          id="Title"
-          component={Title}
-          durationInFrames={115}
-          fps={30}
-          width={1080}
-          height={1920}
-          defaultProps={{
-            titleText: "Fadl Studio",
-            titleColor: "#00d4ff",
-          }}
-        />
-      </Folder>
-      <Composition
-        // You can take the "id" to render a video:
-        // bunx remotion render HelloWorld
-        id="HelloWorld"
-        component={HelloWorld}
-        durationInFrames={150}
-        fps={30}
-        width={1080}
-        height={1920}
-        // You can override these props for each render:
-        // https://www.remotion.dev/docs/parametrized-rendering
-        defaultProps={{
-          titleText: "Fadl Studio",
-          titleColor: "#00d4ff",
-        }}
-      />
-
+      ))}
     </>
   );
 };

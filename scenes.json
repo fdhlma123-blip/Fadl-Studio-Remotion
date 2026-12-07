@@ -1,0 +1,34 @@
+{
+  "scenes": [
+    {
+      "id": "promo",
+      "title": "Fadl Studio",
+      "subtitle": "استوديو موشن جرافيكس آلي",
+      "color": "#00d4ff",
+      "bgFrom": "#0a0e27",
+      "bgTo": "#1a1f3a",
+      "durationInSeconds": 5,
+      "voice": "ar-SA-ZariyahNeural"
+    },
+    {
+      "id": "creative",
+      "title": "إبداع بلا حدود",
+      "subtitle": "من الفكرة إلى الفيديو في دقائق",
+      "color": "#ff6b9d",
+      "bgFrom": "#1a0a27",
+      "bgTo": "#3a1f3a",
+      "durationInSeconds": 6,
+      "voice": "ar-SA-HamedNeural"
+    },
+    {
+      "id": "speed",
+      "title": "سرعة",
+      "subtitle": "فيديوهات احترافية بدون خبرة",
+      "color": "#7cff6b",
+      "bgFrom": "#0a2716",
+      "bgTo": "#1f3a24",
+      "durationInSeconds": 5,
+      "voice": "ar-SA-ZariyahNeural"
+    }
+  ]
+}
