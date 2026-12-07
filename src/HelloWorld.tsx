@@ -1,78 +1,92 @@
 import {
   AbsoluteFill,
   Easing,
-  Interactive,
   interpolate,
+  spring,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Logo } from "./HelloWorld/Logo";
-import { Title } from "./HelloWorld/Title";
 
 export type HelloWorldProps = {
-  readonly titleText: string;
-  readonly titleColor: string;
+  readonly titleText?: string;
+  readonly titleColor?: string;
 };
 
 export const HelloWorld: React.FC<HelloWorldProps> = ({
-  titleText,
-  titleColor,
+  titleText = "Fadl Studio",
+  titleColor = "#00d4ff",
 }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
+
+  const titleProgress = spring({
+    frame,
+    fps,
+    config: { damping: 200 },
+  });
+
+  const titleOpacity = interpolate(frame, [0, 30], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const titleScale = interpolate(titleProgress, [0, 1], [0.7, 1]);
+
+  const subtitleOpacity = interpolate(frame, [40, 70], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const subtitleY = interpolate(frame, [40, 70], [30, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+
+  const fadeOut = interpolate(
+    frame,
+    [durationInFrames - 30, durationInFrames - 10],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "white" }}>
-      <Interactive.Div
-        name="Content fade"
+    <AbsoluteFill
+      style={{
+        background: "linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%)",
+        justifyContent: "center",
+        alignItems: "center",
+        opacity: fadeOut,
+      }}
+    >
+      <div
         style={{
-          position: "absolute",
-          inset: 0,
-          opacity: interpolate(
-            frame,
-            [durationInFrames - 25, durationInFrames - 15],
-            [1, 0],
-            { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-          ),
+          opacity: titleOpacity,
+          transform: `scale(${titleScale})`,
+          fontSize: 140,
+          fontWeight: 800,
+          color: titleColor,
+          fontFamily: "Helvetica, Arial, sans-serif",
+          letterSpacing: -2,
+          textShadow: "0 0 40px rgba(0, 212, 255, 0.4)",
         }}
       >
-        <Logo
-          name="Remotion logo"
-            logoColor1="#91EAE4"
-          logoColor2="#86A8E7"
-          style={{
-            translate: interpolate(frame, [25, 55], ["0px 0px", "0px -150px"], {
-              easing: Easing.spring({ damping: 100 }),
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        />
-        <Title
-          name="Welcome title"
-          from={35}
-            titleText={titleText}
-          titleColor={titleColor}
-        />
-        <Interactive.Div
-          name="Editing hint"
-          from={75}
-            style={{
-            fontFamily: "SF Pro Text, Helvetica, Arial, sans-serif",
-            fontSize: 40,
-            textAlign: "center",
-            position: "absolute",
-            bottom: 140,
-            width: "100%",
-            opacity: interpolate(frame, [75, 105], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-          }}
-        >
-          Edit <code style={{ color: "#86A8E7" }}>src/Root.tsx</code> and save to reload.
-        </Interactive.Div>
-      </Interactive.Div>
+        {titleText}
+      </div>
+      <div
+        style={{
+          opacity: subtitleOpacity,
+          transform: `translateY(${subtitleY}px)`,
+          fontSize: 48,
+          fontWeight: 400,
+          color: "#a0a0a0",
+          fontFamily: "Helvetica, Arial, sans-serif",
+          marginTop: 20,
+          direction: "rtl",
+        }}
+      >
+        استوديو موشن جرافيكس آلي
+      </div>
     </AbsoluteFill>
   );
 };
