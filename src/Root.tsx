@@ -29,8 +29,8 @@ export const RemotionRoot: React.FC = () => {
           width={1920}
           height={1080}
           defaultProps={{
-            titleText: "Welcome to Remotion",
-            titleColor: "#000000",
+            titleText: "Fadl Studio",
+            titleColor: "#00d4ff",
           }}
         />
       </Folder>
@@ -46,8 +46,8 @@ export const RemotionRoot: React.FC = () => {
         // You can override these props for each render:
         // https://www.remotion.dev/docs/parametrized-rendering
         defaultProps={{
-          titleText: "Welcome to Remotion",
-          titleColor: "#000000",
+          titleText: "Fadl Studio",
+          titleColor: "#00d4ff",
         }}
       />
 
