@@ -34,6 +34,8 @@ jobs:
             echo "🎙️ TTS for $id (voice: $voice)..."
             edge-tts --voice "$voice" --text "$subtitle" --write-media "audio/$id.mp3" || echo "⚠️ TTS failed for $id"
           done
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Mux audio into videos
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
