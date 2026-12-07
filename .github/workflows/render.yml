@@ -42,7 +42,7 @@ jobs:
             if [ -f "audio/$id.mp3" ]; then
               echo "🔊 Muxing audio for $id..."
               ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" \
-                -c:v copy -c:a aac -shortest -map 0:v:0 -map 1:a:0 \
+                -c:v copy -c:a aac -af "apad" -shortest -map 0:v:0 -map 1:a:0 \
                 "out/${id}-final.mp4"
               mv "out/${id}-final.mp4" "out/$id.mp4"
             fi
