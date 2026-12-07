@@ -29,10 +29,10 @@ jobs:
           python3 -m pip install --quiet edge-tts
           mkdir -p audio
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            subtitle=$(jq -r ".scenes[] | select(.id==\"$id\") | .subtitle" scenes.json)
+            script=$(jq -r ".scenes[] | select(.id==\"$id\") | (.script // .subtitle)" scenes.json)
             voice=$(jq -r ".scenes[] | select(.id==\"$id\") | .voice" scenes.json)
             echo "🎙️ TTS for $id (voice: $voice)..."
-            edge-tts --voice "$voice" --text "$subtitle" --write-media "audio/$id.mp3" || echo "⚠️ TTS failed for $id"
+            edge-tts --voice "$voice" --text "$script" --write-media "audio/$id.mp3" || echo "⚠️ TTS failed for $id"
           done
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
