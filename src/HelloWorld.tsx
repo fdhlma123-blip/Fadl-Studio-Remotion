@@ -19,24 +19,17 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  const titleProgress = spring({
-    frame,
-    fps,
-    config: { damping: 200 },
-  });
-
+  const titleProgress = spring({ frame, fps, config: { damping: 200 } });
   const titleOpacity = interpolate(frame, [0, 30], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-
   const titleScale = interpolate(titleProgress, [0, 1], [0.7, 1]);
 
   const subtitleOpacity = interpolate(frame, [40, 70], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-
   const subtitleY = interpolate(frame, [40, 70], [30, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -53,9 +46,10 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
   return (
     <AbsoluteFill
       style={{
-        background: "linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%)",
+        background: "linear-gradient(160deg, #0a0e27 0%, #1a1f3a 60%, #2a1f5a 100%)",
         justifyContent: "center",
         alignItems: "center",
+        padding: "0 60px",
         opacity: fadeOut,
       }}
     >
@@ -63,12 +57,14 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
         style={{
           opacity: titleOpacity,
           transform: `scale(${titleScale})`,
-          fontSize: 140,
+          fontSize: 110,
           fontWeight: 800,
           color: titleColor,
           fontFamily: "Helvetica, Arial, sans-serif",
           letterSpacing: -2,
-          textShadow: "0 0 40px rgba(0, 212, 255, 0.4)",
+          textAlign: "center",
+          lineHeight: 1.05,
+          textShadow: "0 0 60px rgba(0, 212, 255, 0.5)",
         }}
       >
         {titleText}
@@ -77,11 +73,12 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
         style={{
           opacity: subtitleOpacity,
           transform: `translateY(${subtitleY}px)`,
-          fontSize: 48,
+          fontSize: 40,
           fontWeight: 400,
           color: "#a0a0a0",
           fontFamily: "Helvetica, Arial, sans-serif",
-          marginTop: 20,
+          marginTop: 40,
+          textAlign: "center",
           direction: "rtl",
         }}
       >
