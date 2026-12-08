@@ -253,10 +253,6 @@ const RouteScene: React.FC = () => {
   const links = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[1,3],[2,5],[0,6]];
   const progress = (frame % 150) / 150;
   const routePoints = [[110,390],[270,220],[420,390],[580,170],[740,360]];
-  const segment = Math.min(3, Math.floor(progress * 4));
-  const local = progress * 4 - segment;
-  const x = routePoints[segment][0] + (routePoints[segment + 1][0] - routePoints[segment][0]) * local;
-  const y = routePoints[segment][1] + (routePoints[segment + 1][1] - routePoints[segment][1]) * local;
 
   return (
     <SceneFrame eyebrow="04 / عبور البيانات" title="البيانات تقفز بين موجّهات كثيرة">
@@ -339,7 +335,6 @@ const ServerScene: React.FC = () => {
 
 const ReturnScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const assembled = interpolate(frame, [30, 180], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const returnPacket = interpolate(frame % 110, [0, 110], [0, 1]);
   const browserGlow = interpolate(frame, [130, 175, 210], [0, 1, 0.35], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const blocks = [
@@ -352,11 +347,11 @@ const ReturnScene: React.FC = () => {
   return (
     <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك">
       <div style={{ width: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
-        <div style={{ width: 700, height: 600, border: "8px solid #55748B", borderRadius: 30, background: "#0B1928", padding: 20, overflow: "hidden" }}>
+        <div style={{ width: 700, height: 600, border: "8px solid #55748B", borderRadius: 30, background: "#0B1928", padding: 20, overflow: "hidden", position: "relative" }}>
           <div style={{ height: 42, borderRadius: 10, background: PANEL, marginBottom: 18, display: "flex", alignItems: "center", padding: "0 14px", gap: 8 }}>
             {[0, 1, 2].map((i) => <div key={i} style={{ width: 9, height: 9, borderRadius: "50%", background: i === 2 ? ACCENT : "#55748B" }} />)}
           </div>
-          <div style={{ position: "absolute", left: 24 + returnPacket * 610, top: 80, width: 14, height: 14, borderRadius: "50%", background: ACCENT, boxShadow: "0 0 18px rgba(99,230,190,0.8)" }} />
+          <div style={{ position: "absolute", left: 634 - returnPacket * 610, top: 80, width: 14, height: 14, borderRadius: "50%", background: ACCENT, boxShadow: "0 0 18px rgba(99,230,190,0.8)" }} />
           <div style={{ position: "relative", height: 500 }}>
             {blocks.map((b, i) => {
               const part = interpolate(frame, [35 + i * 24, 95 + i * 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
