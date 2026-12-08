@@ -17,6 +17,11 @@ jobs:
         run: npm ci || npm install
       - name: Typecheck project
         run: npx tsc --noEmit
+      - name: Test Arabic subtitle parser
+        run: |
+          printf '1\\r\\n00:00:00,000 --> 00:00:01,000\\r\\nمرحبا بالعالم\\r\\n\\r\\n2\\r\\n00:00:01,250 --> 00:00:02,500\\r\\nرحلة البيانات\\r\\n' > /tmp/sample.srt
+          node scripts/srt-to-captions.js /tmp/sample.srt /tmp/captions.json
+          node -e 'const c = require("/tmp/captions.json"); if (c.length !== 2 || c[0].startMs !== 0 || c[1].startMs !== 1250) process.exit(1);'
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Ensure browser
