@@ -7,7 +7,7 @@ const timeToMs = (time) => {
 };
 
 const stripArabicDiacritics = (text) =>
-  text.replace(/[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/g, "").replace(/\\u0640/g, "");
+  text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "").replace(/\u0640/g, "");
 
 const parseSrt = (source) => {
   const normalized = source.replace(/\r\n?/g, "\n").trim();
@@ -29,7 +29,7 @@ const parseSrt = (source) => {
 
       if (!text) return null;
       return {
-        text,
+        text: stripArabicDiacritics(text),
         startMs: timeToMs(timing[1]),
         endMs: timeToMs(timing[2]),
       };
