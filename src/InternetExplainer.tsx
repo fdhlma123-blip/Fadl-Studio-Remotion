@@ -12,6 +12,7 @@ import {
 } from "remotion";
 import { useEffect, useState } from "react";
 import { Captions } from "./Captions";
+import { buildSceneTimeline, type CaptionCue } from "../scripts/narrative-timeline.cjs";
 
 const BG = "#07121F";
 const PANEL = "#102235";
@@ -42,13 +43,6 @@ const ConceptIcon: React.FC<{ kind: ConceptKind; label: string; frame: number }>
       <ArabicText size={25} color={ACCENT} weight={800}>{label}</ArabicText>
     </div>
   );
-};
-
-type CaptionCue = { text: string; startMs: number; endMs: number };
-
-const findCueFrame = (cues: CaptionCue[], terms: string[], fallback: number, fps: number) => {
-  const cue = cues.find((item) => terms.some((term) => item.text.toLowerCase().includes(term.toLowerCase())));
-  return cue ? Math.round((cue.startMs / 1000) * fps) : fallback;
 };
 
 type TextProps = {
@@ -446,24 +440,25 @@ export const InternetExplainer: React.FC = () => {
       .catch(() => { setCues([]); continueRender(handle); });
   }, [handle]);
 
-  const starts = [
-    findCueFrame(cues, ["عندما تكتب عنوان"], 0, fps),
-    findCueFrame(cues, ["الراوتر"], 180, fps),
-    findCueFrame(cues, ["نظام dns", "dns"], 450, fps),
-    findCueFrame(cues, ["حزم صغيرة", "حزمًا صغيرة", "حزم"], 720, fps),
-    findCueFrame(cues, ["يستضيف الموقع", "تصل إلى الخادم"], 1110, fps),
-    findCueFrame(cues, ["تعود إلى جهازك", "يرسل النتيجة"], 1440, fps),
-    findCueFrame(cues, ["كل ذلك يحدث", "هكذا يعمل الإنترنت"], 1860, fps),
+  const anchors = [
+    { id: "device", terms: ["عندما تكتب عنوان"], fallbackFrame: 0 },
+    { id: "router", terms: ["الراوتر"], fallbackFrame: 180 },
+    { id: "dns", terms: ["نظام dns", "dns"], fallbackFrame: 450 },
+    { id: "network", terms: ["حزم صغيرة", "حزمًا صغيرة", "حزم"], fallbackFrame: 720 },
+    { id: "server", terms: ["يستضيف الموقع", "تصل إلى الخادم", "الخادم"], fallbackFrame: 1110 },
+    { id: "return", terms: ["تعود إلى جهازك", "يرسل النتيجة"], fallbackFrame: 1440 },
+    { id: "summary", terms: ["كل ذلك يحدث", "هكذا يعمل الإنترنت"], fallbackFrame: 1860 },
   ];
-  const fallbacks = [0, 180, 450, 720, 1110, 1440, 1860];
-  const duration = Math.max(1, Math.ceil(72 * fps));
-  const timeline = starts.reduce<number[]>((result, start, index) => {
-    const minimum = index === 0 ? 0 : result[index - 1] + 30;
-    const maximum = duration - (starts.length - index) * 30;
-    result.push(Math.min(maximum, Math.max(minimum, start || fallbacks[index])));
-    return result;
-  }, []);
-  const sceneDuration = (index: number) => Math.max(30, (timeline[index + 1] ?? duration) - timeline[index]);
+  const resolvedTimeline = buildSceneTimeline({
+    cues,
+    anchors,
+    fps,
+    durationSeconds: 72,
+    minSceneSeconds: 1,
+  });
+  const timeline = resolvedTimeline.starts;
+  const duration = resolvedTimeline.totalFrames;
+  const sceneDuration = (index: number) => resolvedTimeline.durations[index];
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG }}>
