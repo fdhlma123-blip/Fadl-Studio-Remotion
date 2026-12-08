@@ -352,11 +352,11 @@ const ReturnScene: React.FC = () => {
   return (
     <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك">
       <div style={{ width: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
-        <div style={{ width: 700, height: 600, border: "8px solid #55748B", borderRadius: 30, background: "#0B1928", padding: 20, overflow: "hidden" }}>
+        <div style={{ width: 700, height: 600, border: "8px solid #55748B", borderRadius: 30, background: "#0B1928", padding: 20, overflow: "hidden", position: "relative" }}>
           <div style={{ height: 42, borderRadius: 10, background: PANEL, marginBottom: 18, display: "flex", alignItems: "center", padding: "0 14px", gap: 8 }}>
             {[0, 1, 2].map((i) => <div key={i} style={{ width: 9, height: 9, borderRadius: "50%", background: i === 2 ? ACCENT : "#55748B" }} />)}
           </div>
-          <div style={{ position: "absolute", left: 24 + returnPacket * 610, top: 80, width: 14, height: 14, borderRadius: "50%", background: ACCENT, boxShadow: "0 0 18px rgba(99,230,190,0.8)" }} />
+          <div style={{ position: "absolute", left: 634 - returnPacket * 610, top: 80, width: 14, height: 14, borderRadius: "50%", background: ACCENT, boxShadow: "0 0 18px rgba(99,230,190,0.8)" }} />
           <div style={{ position: "relative", height: 500 }}>
             {blocks.map((b, i) => {
               const part = interpolate(frame, [35 + i * 24, 95 + i * 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
