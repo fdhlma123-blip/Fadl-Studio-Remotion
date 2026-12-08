@@ -54,7 +54,7 @@ jobs:
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
             if [ -f "audio/$id.mp3" ]; then
-              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -i "audio/ambient.mp3" -filter_complex "[1:a]apad=pad_dur=90[v];[2:a]volume=0.12[m];[v][m]amix=inputs=2:duration=first[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -shortest "out/${id}-final.mp4"
+              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -i "audio/ambient.mp3" -filter_complex "[1:a]apad=pad_dur=90[v];[2:a]volume=0.12[m];[v][m]amix=inputs=2:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest "out/${id}-final.mp4"
               mv "out/${id}-final.mp4" "out/$id.mp4"
             fi
           done
