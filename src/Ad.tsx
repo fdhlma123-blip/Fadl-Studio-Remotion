@@ -36,6 +36,7 @@ const FadeScene: React.FC<{
       }}
     >
       {children}
+      <Captions />
     </AbsoluteFill>
   );
 };
@@ -155,6 +156,7 @@ export const Ad: React.FC<AdProps> = ({
           </div>
         </FadeScene>
       </Sequence>
+      <Captions />
     </AbsoluteFill>
   );
 };

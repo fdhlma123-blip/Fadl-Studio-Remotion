@@ -90,6 +90,7 @@ export const HelloWorld: React.FC<HelloWorldProps> = ({
       >
         {subtitleText}
       </div>
+      <Captions />
     </AbsoluteFill>
   );
 };
