@@ -35,6 +35,8 @@ export const Captions: React.FC = () => {
 
   return (
     <div
+      dir="rtl"
+      lang="ar"
       style={{
         position: "absolute",
         bottom: 180,
