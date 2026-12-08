@@ -125,6 +125,7 @@ const SceneFrame: React.FC<{
 
 const DeviceScene: React.FC = () => {
   const frame = useCurrentFrame();
+  const typedAddress = "https://example.com".slice(0, Math.floor(interpolate(frame, [0, 30], [0, 19], { extrapolateRight: "clamp" })));
   const cursorX = interpolate(frame, [0, 34, 58, 70], [650, 650, 470, 470], { extrapolateRight: "clamp" });
   const cursorY = interpolate(frame, [0, 34, 58, 70], [255, 255, 565, 565], { extrapolateRight: "clamp" });
   const click = interpolate(frame, [58, 63, 68, 74], [0, 1, 0, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -138,7 +139,7 @@ const DeviceScene: React.FC = () => {
         <div style={{ width: 820, height: 700, borderRadius: 30, padding: 14, background: "#182A3A", border: "3px solid #55748B", boxShadow: "0 30px 80px rgba(0,0,0,0.42)", display: "flex", flexDirection: "column" }}>
           <div style={{ height: 48, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", background: "#0A1724", borderRadius: "18px 18px 0 0" }}>
             {["#FF6B6B", "#FFD166", "#63E6BE"].map((color) => <div key={color} style={{ width: 12, height: 12, borderRadius: "50%", background: color }} />)}
-            <div style={{ flex: 1, marginLeft: 20, borderRadius: 12, background: "#20384C", padding: "7px 18px", color: "#D8E5EF", fontSize: 19, fontFamily: "Arial, sans-serif", textAlign: "left" }}>https://example.com</div>
+            <div style={{ flex: 1, marginLeft: 20, borderRadius: 12, background: "#20384C", padding: "7px 18px", color: "#D8E5EF", fontSize: 19, fontFamily: "Arial, sans-serif", textAlign: "left" }}>{typedAddress}</div>
           </div>
           <div style={{ flex: 1, background: "#F4F7FA", borderRadius: "0 0 18px 18px", padding: "42px 48px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22 }}>
             <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
