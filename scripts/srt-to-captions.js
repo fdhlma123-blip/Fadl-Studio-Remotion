@@ -6,6 +6,9 @@ const timeToMs = (time) => {
   return hours * 3600000 + minutes * 60000 + seconds * 1000 + Number(fraction || "0");
 };
 
+const stripArabicDiacritics = (text) =>
+  text.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "").replace(/\u0640/g, "");
+
 const parseSrt = (source) => {
   const normalized = source.replace(/\r\n?/g, "\n").trim();
   if (!normalized) return [];
@@ -26,7 +29,7 @@ const parseSrt = (source) => {
 
       if (!text) return null;
       return {
-        text,
+        text: stripArabicDiacritics(text),
         startMs: timeToMs(timing[1]),
         endMs: timeToMs(timing[2]),
       };
