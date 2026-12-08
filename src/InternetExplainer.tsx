@@ -100,6 +100,8 @@ const SceneFrame: React.FC<{
   eyebrow: string;
   title: string;
   children: React.ReactNode;
+  icon?: ConceptKind;
+  iconLabel?: string;
 }> = ({ eyebrow, title, children, icon, iconLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -449,13 +451,18 @@ export const InternetExplainer: React.FC = () => {
     findCueFrame(cues, ["الراوتر"], 180, fps),
     findCueFrame(cues, ["نظام dns", "dns"], 450, fps),
     findCueFrame(cues, ["حزم صغيرة", "حزمًا صغيرة", "حزم"], 720, fps),
-    findCueFrame(cues, ["الخادم الذي يستضيف", "تصل إلى الخادم"], 1110, fps),
-    findCueFrame(cues, ["حزمات تعود", "تعود إلى جهازك", "يرسل النتيجة"], 1440, fps),
+    findCueFrame(cues, ["يستضيف الموقع", "تصل إلى الخادم"], 1110, fps),
+    findCueFrame(cues, ["تعود إلى جهازك", "يرسل النتيجة"], 1440, fps),
     findCueFrame(cues, ["كل ذلك يحدث", "هكذا يعمل الإنترنت"], 1860, fps),
   ];
   const fallbacks = [0, 180, 450, 720, 1110, 1440, 1860];
-  const timeline = starts.map((start, index) => Math.max(index === 0 ? 0 : starts[index - 1] + 30, start || fallbacks[index]));
   const duration = Math.max(1, Math.ceil(72 * fps));
+  const timeline = starts.reduce<number[]>((result, start, index) => {
+    const minimum = index === 0 ? 0 : result[index - 1] + 30;
+    const maximum = duration - (starts.length - index) * 30;
+    result.push(Math.min(maximum, Math.max(minimum, start || fallbacks[index])));
+    return result;
+  }, []);
   const sceneDuration = (index: number) => Math.max(30, (timeline[index + 1] ?? duration) - timeline[index]);
 
   return (
