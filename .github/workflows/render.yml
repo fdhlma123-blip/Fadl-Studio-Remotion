@@ -21,7 +21,7 @@ jobs:
         run: |
           printf '1\r\n00:00:00,000 --> 00:00:01,000\r\nمرحبا بالعالم\r\n\r\n2\r\n00:00:01,250 --> 00:00:02,500\r\nرحلة البيانات\r\n' > /tmp/sample.srt
           node scripts/srt-to-captions.js /tmp/sample.srt /tmp/captions.json
-          node -e 'const c = require("/tmp/captions.json"); if (c.length !== 2 || c[0].startMs !== 0 || c[1].startMs !== 1250) process.exit(1);'
+          node -e 'const c = require("/tmp/captions.json"); if (c.length !== 2 || c[0].startMs !== 0 || c[1].startMs !== 1250 || /[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]/.test(c[0].text) || c[0].text !== "مرحبا بالعالم") process.exit(1);'
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Ensure browser
@@ -31,7 +31,7 @@ jobs:
           python3 -m pip install --quiet edge-tts
           mkdir -p audio
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            script=$(jq -r ".scenes[] | select(.id==\"$id\") | (.script // .subtitle)" scenes.json)
+            script=$(jq -r ".scenes[] | select(.id==\"$id\") | (.narrationScript // .script // .subtitle)" scenes.json)
             voice=$(jq -r ".scenes[] | select(.id==\"$id\") | .voice" scenes.json)
             edge-tts --voice "$voice" --text "$script" --write-media "audio/$id.mp3" --write-subtitles "audio/$id.srt"
           done
