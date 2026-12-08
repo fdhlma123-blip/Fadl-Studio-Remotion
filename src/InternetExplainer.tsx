@@ -171,12 +171,20 @@ const RouterScene: React.FC = () => {
   const frame = useCurrentFrame();
   const spin = interpolate(frame, [0, 150], [0, 360]);
   const signal = interpolate(frame % 48, [0, 24, 48], [0.35, 1, 0.35]);
+  const uplink = interpolate(frame % 120, [0, 55, 120], [0, 1, 0], { extrapolateRight: "clamp" });
+  const downlink = interpolate((frame + 42) % 120, [0, 55, 120], [0, 1, 0], { extrapolateRight: "clamp" });
+  const packetX = interpolate(frame % 120, [0, 120], [145, 700]);
   return (
     <SceneFrame eyebrow="02 / الشبكة المنزلية" title="الراوتر يفتح الطريق إلى الشبكة">
       <div style={{ width: 850, height: 850, position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {[0, 1, 2].map((i) => (
           <div key={i} style={{ position: "absolute", width: 410 + i * 150, height: 410 + i * 150, border: `2px solid rgba(99,230,190,${0.28 - i * 0.06})`, borderRadius: "50%", rotate: `${spin * (i % 2 ? -1 : 1)}deg` }} />
         ))}
+        <svg viewBox="0 0 850 850" width="850" height="850" style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <path d="M130 145 C280 145 270 350 425 425 S620 690 730 720" fill="none" stroke={BLUE} strokeWidth="5" strokeDasharray="13 13" opacity="0.55" />
+          <circle cx={packetX} cy={interpolate(frame % 120, [0, 120], [145, 720])} r="13" fill={ACCENT} opacity={uplink} />
+          <circle cx={interpolate((frame + 42) % 120, [0, 120], [145, 700])} cy={interpolate((frame + 42) % 120, [0, 120], [145, 720])} r="9" fill={BLUE} opacity={downlink} />
+        </svg>
         <div style={{ width: 420, height: 245, borderRadius: 38, background: PANEL_ALT, border: "2px solid #42617A", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative" }}>
           <div style={{ display: "flex", gap: 24, marginBottom: 26 }}>
             {[0, 1, 2, 3].map((i) => <div key={i} style={{ width: 18, height: 18, borderRadius: "50%", background: ACCENT, opacity: signal }} />)}
@@ -192,6 +200,12 @@ const RouterScene: React.FC = () => {
           <ArabicText size={26} color={ACCENT}>مزود الخدمة</ArabicText>
         </div>
         <div style={{ position: "absolute", top: 110, right: 115, fontSize: 58, color: ACCENT, opacity: signal }}>⌁</div>
+        <div style={{ position: "absolute", left: 55, bottom: 105, padding: "12px 18px", borderRadius: 14, background: PANEL, border: "1px solid #31516A", opacity: uplink }}>
+          <ArabicText size={22} color={BLUE}>طلب صاعد ↑</ArabicText>
+        </div>
+        <div style={{ position: "absolute", right: 55, top: 260, padding: "12px 18px", borderRadius: 14, background: PANEL, border: "1px solid #31516A", opacity: downlink }}>
+          <ArabicText size={22} color={ACCENT}>استجابة عائدة ↓</ArabicText>
+        </div>
       </div>
     </SceneFrame>
   );
@@ -201,6 +215,8 @@ const DnsScene: React.FC = () => {
   const frame = useCurrentFrame();
   const reveal = interpolate(frame, [30, 75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const scan = interpolate(frame % 100, [0, 100], [0, 1]);
+  const queryPulse = interpolate(frame % 90, [0, 45, 90], [0.25, 1, 0.25]);
+  const resolved = interpolate(frame, [95, 125], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <SceneFrame eyebrow="03 / دليل العناوين" title="DNS يحوّل الاسم إلى عنوان">
       <div style={{ width: 850, display: "flex", flexDirection: "column", alignItems: "center", gap: 38 }}>
@@ -210,12 +226,18 @@ const DnsScene: React.FC = () => {
         </div>
         <div style={{ height: 110, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
           <div style={{ width: 4, height: 100, background: LINE }} />
-          <div style={{ position: "absolute", width: 24, height: 24, borderRadius: "50%", background: ACCENT, top: 18 + scan * 56 }} />
+          <div style={{ position: "absolute", width: 24, height: 24, borderRadius: "50%", background: ACCENT, top: 18 + scan * 56, boxShadow: `0 0 0 ${10 + queryPulse * 14}px rgba(99,230,190,0.12)` }} />
           <ArabicText size={28} color={ACCENT} style={{ position: "absolute", right: 110, width: 240 }}>بحث عن العنوان</ArabicText>
         </div>
         <div style={{ width: 690, padding: 34, borderRadius: 28, background: PANEL_ALT, border: `2px solid rgba(99,230,190,${0.4 + reveal * 0.6})`, opacity: 0.35 + reveal * 0.65, transform: `translateY(${(1 - reveal) * 24}px)` }}>
           <ArabicText size={27} color={MUTED}>عنوان توضيحي للخادم</ArabicText>
           <div style={{ fontSize: 48, color: ACCENT, textAlign: "center", fontFamily: "Arial, sans-serif", marginTop: 12 }}>203.0.113.24</div>
+          <div style={{ marginTop: 18, height: 8, borderRadius: 8, background: "#29465D", overflow: "hidden" }}>
+            <div style={{ width: `${resolved * 100}%`, height: "100%", background: ACCENT, borderRadius: 8 }} />
+          </div>
+          <div style={{ marginTop: 12, opacity: resolved }}>
+            <ArabicText size={22} color={ACCENT}>✓ تم العثور على عنوان الخادم</ArabicText>
+          </div>
         </div>
         <ArabicText size={29} color={MUTED}>مثل دليل الهاتف: اسمٌ مفهوم، يقابله عنوانٌ رقمي</ArabicText>
       </div>
@@ -249,8 +271,17 @@ const RouteScene: React.FC = () => {
               <circle cx={nx} cy={ny} r="8" fill={i === 4 ? ACCENT : BLUE} />
             </g>
           ))}
-          <circle cx={x} cy={y} r="18" fill={ACCENT} stroke="#E7FFF7" strokeWidth="4" />
-          <circle cx={x} cy={y} r="34" fill="none" stroke={ACCENT} strokeOpacity="0.28" strokeWidth="4" />
+          {[0, 0.12, 0.24].map((offset, i) => {
+            const p = (progress + offset) % 1;
+            const seg = Math.min(3, Math.floor(p * 4));
+            const t = p * 4 - seg;
+            const px = routePoints[seg][0] + (routePoints[seg + 1][0] - routePoints[seg][0]) * t;
+            const py = routePoints[seg][1] + (routePoints[seg + 1][1] - routePoints[seg][1]) * t;
+            return <g key={i}>
+              <circle cx={px} cy={py} r={i === 0 ? 17 : 11} fill={i === 0 ? ACCENT : BLUE} stroke="#E7FFF7" strokeWidth="3" opacity={1 - i * 0.18} />
+              {i === 0 && <circle cx={px} cy={py} r="32" fill="none" stroke={ACCENT} strokeOpacity="0.3" strokeWidth="4" />}
+            </g>;
+          })}
         </svg>
         <div style={{ display: "flex", gap: 18, marginTop: -5 }}>
           <div style={{ padding: "14px 22px", borderRadius: 16, background: PANEL }}>
@@ -268,6 +299,8 @@ const RouteScene: React.FC = () => {
 const ServerScene: React.FC = () => {
   const frame = useCurrentFrame();
   const blink = 0.4 + Math.abs(Math.sin(frame / 7)) * 0.6;
+  const processing = interpolate(frame % 150, [0, 120, 150], [0.08, 1, 0.08]);
+  const incoming = interpolate(frame % 150, [0, 55, 90], [0, 1, 0], { extrapolateRight: "clamp" });
   return (
     <SceneFrame eyebrow="05 / الوصول إلى الخادم" title="الخادم يستقبل الطلب ويجهّز الصفحة">
       <div style={{ width: 850, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
@@ -286,12 +319,17 @@ const ServerScene: React.FC = () => {
             </div>
           ))}
         </div>
-        <div style={{ width: 650, borderRadius: 22, padding: 24, background: PANEL, border: "1px solid #31516A" }}>
+        <div style={{ width: 650, borderRadius: 22, padding: 24, background: PANEL, border: "1px solid #31516A", position: "relative" }}>
+          <div style={{ position: "absolute", left: 20, top: -20, width: 18, height: 18, borderRadius: "50%", background: ACCENT, opacity: incoming, boxShadow: "0 0 22px rgba(99,230,190,0.7)" }} />
           <ArabicText size={29} color={MUTED}>الخادم يعالج الطلب</ArabicText>
+          <div style={{ height: 9, background: "#29465D", borderRadius: 9, overflow: "hidden", marginTop: 18 }}>
+            <div style={{ height: "100%", width: `${processing * 100}%`, background: ACCENT, borderRadius: 9 }} />
+          </div>
           <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 18 }}>
-            {["HTML", "CSS", "JS", "صور"].map((item, i) => (
-              <div key={item} style={{ padding: "12px 20px", borderRadius: 12, background: i === 0 ? ACCENT : PANEL_ALT, color: i === 0 ? BG : INK, fontSize: 24, fontWeight: 800, fontFamily: "Arial, sans-serif" }}>{item}</div>
-            ))}
+            {["HTML", "CSS", "JS", "صور"].map((item, i) => {
+              const shown = interpolate(frame, [25 + i * 18, 48 + i * 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+              return <div key={item} style={{ padding: "12px 20px", borderRadius: 12, background: i === 0 ? ACCENT : PANEL_ALT, color: i === 0 ? BG : INK, fontSize: 24, fontWeight: 800, fontFamily: "Arial, sans-serif", opacity: shown, transform: `translateY(${(1 - shown) * 18}px)` }}>{item}</div>;
+            })}
           </div>
         </div>
       </div>
@@ -302,6 +340,8 @@ const ServerScene: React.FC = () => {
 const ReturnScene: React.FC = () => {
   const frame = useCurrentFrame();
   const assembled = interpolate(frame, [30, 180], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const returnPacket = interpolate(frame % 110, [0, 110], [0, 1]);
+  const browserGlow = interpolate(frame, [130, 175, 210], [0, 1, 0.35], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const blocks = [
     { left: 0, top: 0, width: 1, height: 0.22, color: ACCENT },
     { left: 0, top: 0.27, width: 0.28, height: 0.62, color: BLUE },
@@ -313,11 +353,15 @@ const ReturnScene: React.FC = () => {
     <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك">
       <div style={{ width: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
         <div style={{ width: 700, height: 600, border: "8px solid #55748B", borderRadius: 30, background: "#0B1928", padding: 20, overflow: "hidden" }}>
-          <div style={{ height: 42, borderRadius: 10, background: PANEL, marginBottom: 18 }} />
+          <div style={{ height: 42, borderRadius: 10, background: PANEL, marginBottom: 18, display: "flex", alignItems: "center", padding: "0 14px", gap: 8 }}>
+            {[0, 1, 2].map((i) => <div key={i} style={{ width: 9, height: 9, borderRadius: "50%", background: i === 2 ? ACCENT : "#55748B" }} />)}
+          </div>
+          <div style={{ position: "absolute", left: 24 + returnPacket * 610, top: 80, width: 14, height: 14, borderRadius: "50%", background: ACCENT, boxShadow: "0 0 18px rgba(99,230,190,0.8)" }} />
           <div style={{ position: "relative", height: 500 }}>
-            {blocks.map((b, i) => (
-              <div key={i} style={{ position: "absolute", left: b.left * 100 + "%", top: b.top * 100 + "%", width: b.width * 100 + "%", height: b.height * 100 + "%", borderRadius: 12, background: b.color, opacity: assembled, scale: assembled, transformOrigin: "center" }} />
-            ))}
+            {blocks.map((b, i) => {
+              const part = interpolate(frame, [35 + i * 24, 95 + i * 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+              return <div key={i} style={{ position: "absolute", left: b.left * 100 + "%", top: b.top * 100 + "%", width: b.width * 100 + "%", height: b.height * 100 + "%", borderRadius: 12, background: b.color, opacity: part, scale: part, transformOrigin: "center", boxShadow: `0 0 ${browserGlow * 18}px rgba(99,230,190,0.22)` }} />;
+            })}
           </div>
         </div>
         <ArabicText size={31} color={ACCENT}>المتصفح يجمع البيانات ويعرض النتيجة</ArabicText>
@@ -339,10 +383,10 @@ const SummaryScene: React.FC = () => {
     <SceneFrame eyebrow="الخلاصة" title="رحلة كاملة… في أجزاء من الثانية">
       <div style={{ width: 820, display: "flex", flexDirection: "column", gap: 17 }}>
         {steps.map(([number, label, tag], i) => {
-          const reveal = interpolate(frame, [i * 15, i * 15 + 18], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+          const reveal = spring({ frame: frame - i * 18, fps: 30, config: { damping: 16, stiffness: 110 } });
           return (
             <div key={number} style={{ opacity: reveal, translate: `0px ${(1 - reveal) * 25}px`, display: "flex", alignItems: "center", gap: 20, padding: "20px 24px", borderRadius: 20, background: PANEL, border: "1px solid #31516A" }}>
-              <div style={{ width: 62, height: 62, borderRadius: 18, background: ACCENT, display: "flex", alignItems: "center", justifyContent: "center", color: BG, fontSize: 32, fontWeight: 900 }}>{number}</div>
+              <div style={{ width: 62, height: 62, borderRadius: 18, background: ACCENT, display: "flex", alignItems: "center", justifyContent: "center", color: BG, fontSize: 32, fontWeight: 900, boxShadow: `0 0 ${reveal * 24}px rgba(99,230,190,0.35)` }}>{number}</div>
               <div style={{ flex: 1 }}>
                 <ArabicText size={31} align="right" weight={700}>{label}</ArabicText>
               </div>
