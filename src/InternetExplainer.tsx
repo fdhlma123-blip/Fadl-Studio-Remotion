@@ -125,7 +125,6 @@ const SceneFrame: React.FC<{
 
 const DeviceScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const tap = interpolate(frame, [42, 52, 62, 72], [1, 0.92, 1, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
