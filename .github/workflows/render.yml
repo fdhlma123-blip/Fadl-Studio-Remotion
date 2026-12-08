@@ -44,6 +44,10 @@ jobs:
           for id in $(jq -r '.scenes[].id' scenes.json); do
             node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json" 2>/dev/null || echo "[]" > "public/captions/$id.json"
           done
+      - name: Test narration timeline engine
+        run: node scripts/test-narrative-timeline.cjs
+      - name: Validate explainer captions and timeline source
+        run: node scripts/validate-captions.cjs public/captions/internet-explainer.json
       - name: Render all scenes (no audio)
         run: |
           mkdir -p out
