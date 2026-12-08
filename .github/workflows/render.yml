@@ -17,22 +17,28 @@ jobs:
         run: npm ci || npm install
       - name: Ensure browser
         run: npx remotion browser ensure
-      - name: Generate Arabic TTS
+      - name: Generate Arabic TTS and SRT
         run: |
           python3 -m pip install --quiet edge-tts
           mkdir -p audio
           for id in $(jq -r '.scenes[].id' scenes.json); do
             script=$(jq -r ".scenes[] | select(.id==\"$id\") | (.script // .subtitle)" scenes.json)
             voice=$(jq -r ".scenes[] | select(.id==\"$id\") | .voice" scenes.json)
-            echo "TTS for $id (voice: $voice)"
-            edge-tts --voice "$voice" --text "$script" --write-media "audio/$id.mp3" || echo "TTS mp3 failed for $id"
-            edge-tts --voice "$voice" --text "$script" --write-subtitles "audio/$id.srt" --words-in-cue 1 2>/dev/null || true
+            echo "TTS for $id ($voice)"
+            edge-tts --voice "$voice" --text "$script" --write-media "audio/$id.mp3" --write-subtitles "audio/$id.srt"
+            echo "Generated: $(ls -la audio/$id.* 2>/dev/null || echo 'NONE')"
           done
       - name: Convert SRT to captions JSON
         run: |
           mkdir -p public/captions
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json" 2>/dev/null || echo "[]" > "public/captions/$id.json"
+            if [ -f "audio/$id.srt" ]; then
+              node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json"
+              echo "captions/$id.json has $(wc -c < public/captions/$id.json) bytes"
+            else
+              echo "[]" > "public/captions/$id.json"
+              echo "MISSING SRT for $id"
+            fi
           done
       - name: Render all scenes (no audio)
         run: |
@@ -47,7 +53,6 @@ jobs:
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
             if [ -f "audio/$id.mp3" ]; then
-              echo "Muxing $id"
               ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -c:v copy -c:a aac -af "apad" -shortest -map 0:v:0 -map 1:a:0 "out/${id}-final.mp4"
               mv "out/${id}-final.mp4" "out/$id.mp4"
             fi
