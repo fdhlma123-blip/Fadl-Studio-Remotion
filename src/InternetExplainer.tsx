@@ -221,7 +221,7 @@ const DnsScene: React.FC = () => {
           <ArabicText size={28} color={ACCENT} style={{ position: "absolute", right: 110, width: 240 }}>بحث عن العنوان</ArabicText>
         </div>
         <div style={{ width: 690, padding: 34, borderRadius: 28, background: PANEL_ALT, border: `2px solid rgba(99,230,190,${0.4 + reveal * 0.6})`, opacity: 0.35 + reveal * 0.65, transform: `translateY(${(1 - reveal) * 24}px)` }}>
-          <ArabicText size={27} color={MUTED}>عنوان رقمي للخادم</ArabicText>
+          <ArabicText size={27} color={MUTED}>عنوان توضيحي للخادم</ArabicText>
           <div style={{ fontSize: 48, color: ACCENT, textAlign: "center", fontFamily: "Arial, sans-serif", marginTop: 12 }}>203.0.113.24</div>
         </div>
         <ArabicText size={29} color={MUTED}>مثل دليل الهاتف: اسمٌ مفهوم، يقابله عنوانٌ رقمي</ArabicText>
