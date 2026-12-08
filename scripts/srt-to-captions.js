@@ -1,32 +1,51 @@
 const fs = require("fs");
 
-const timeToMs = (t) => {
-  const [hms, ms] = t.split(",");
-  const [h, m, s] = hms.split(":");
-  return parseInt(h) * 3600000 + parseInt(m) * 60000 + parseInt(s) * 1000 + parseInt(ms);
+const timeToMs = (time) => {
+  const [hms, fraction] = time.trim().replace(".", ",").split(",");
+  const [hours, minutes, seconds] = hms.split(":").map(Number);
+  return hours * 3600000 + minutes * 60000 + seconds * 1000 + Number(fraction || "0");
 };
 
-const parseSrt = (srt) => {
-  const blocks = srt.trim().split(/\n\n+/);
-  return blocks
+const parseSrt = (source) => {
+  const normalized = source.replace(/\r\n?/g, "\n").trim();
+  if (!normalized) return [];
+
+  return normalized
+    .split(/\n{2,}/)
     .map((block) => {
-      const lines = block.split("\n").filter(Boolean);
-      if (lines.length < 2) return null;
-      const timeLine = lines.find((l) => l.includes("-->"));
-      if (!timeLine) return null;
-      const text = lines.filter((l) => !l.includes("-->") && !/^\d+$/.test(l)).join(" ").trim();
-      const [startStr, endStr] = timeLine.split(" --> ");
-      return { text, startMs: timeToMs(startStr.trim()), endMs: timeToMs(endStr.trim()) };
+      const timing = block.match(
+        /(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})/
+      );
+      if (!timing) return null;
+
+      const text = block
+        .split("\n")
+        .filter((line) => !/^\s*\d+\s*$/.test(line) && !line.includes("-->"))
+        .join(" ")
+        .trim();
+
+      if (!text) return null;
+      return {
+        text,
+        startMs: timeToMs(timing[1]),
+        endMs: timeToMs(timing[2]),
+      };
     })
-    .filter((c) => c && c.text);
+    .filter(Boolean);
 };
 
-const [,, srtPath, jsonPath] = process.argv;
+const [, , srtPath, jsonPath] = process.argv;
+if (!srtPath || !jsonPath) {
+  console.error("Usage: node scripts/srt-to-captions.js <input.srt> <output.json>");
+  process.exit(1);
+}
+
 if (!fs.existsSync(srtPath)) {
-  console.log(`⚠️ SRT not found: ${srtPath}`);
+  console.error(`SRT not found: ${srtPath}`);
   fs.writeFileSync(jsonPath, "[]");
   process.exit(0);
 }
+
 const captions = parseSrt(fs.readFileSync(srtPath, "utf8"));
-fs.writeFileSync(jsonPath, JSON.stringify(captions, null, 2));
-console.log(`✅ ${captions.length} captions → ${jsonPath}`);
+fs.writeFileSync(jsonPath, JSON.stringify(captions, null, 2) + "\n");
+console.log(`\u2713 ${captions.length} captions -> ${jsonPath}`);
