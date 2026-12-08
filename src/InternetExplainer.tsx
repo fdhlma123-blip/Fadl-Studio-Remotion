@@ -6,7 +6,11 @@ import {
   spring,
   useCurrentFrame,
   useVideoConfig,
+  delayRender,
+  continueRender,
+  staticFile,
 } from "remotion";
+import { useEffect, useState } from "react";
 import { Captions } from "./Captions";
 
 const BG = "#07121F";
@@ -17,6 +21,35 @@ const MUTED = "#A8BAC8";
 const ACCENT = "#63E6BE";
 const BLUE = "#72B7FF";
 const LINE = "#31516A";
+
+type ConceptKind = "device" | "router" | "dns" | "network" | "server" | "browser";
+
+const ConceptIcon: React.FC<{ kind: ConceptKind; label: string; frame: number }> = ({ kind, label, frame }) => {
+  const { fps } = useVideoConfig();
+  const enter = spring({ frame, fps, config: { damping: 13, stiffness: 130 } });
+  const pulse = 0.5 + Math.sin(frame / 5) * 0.5;
+  const common = { fill: "none", stroke: ACCENT, strokeWidth: 5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 20px 10px 12px", borderRadius: 22, background: PANEL, border: "1px solid #31516A", opacity: enter, transform: `translateY(${(1 - enter) * 18}px) scale(${0.92 + enter * 0.08})`, boxShadow: `0 0 ${12 + pulse * 18}px rgba(99,230,190,0.16)` }}>
+      <svg width="72" height="72" viewBox="0 0 80 80" aria-label={label}>
+        {kind === "device" && <g {...common}><rect x="13" y="10" width="54" height="43" rx="7"/><path d="M27 66h26M40 53v13M24 24h32M24 34h20"/></g>}
+        {kind === "router" && <g {...common}><path d="M12 49h56v15H12z"/><path d="M23 49 18 20M40 49V12M57 49l5-29"/><path d="M10 13q8-8 16 0M29 8q11-10 22 0M52 13q8-8 16 0"/></g>}
+        {kind === "dns" && <g {...common}><circle cx="40" cy="40" r="28"/><path d="M12 40h56M40 12c15 14 15 42 0 56M40 12c-15 14-15 42 0 56"/><path d="m30 38 8 8 15-17"/></g>}
+        {kind === "network" && <g {...common}><circle cx="40" cy="13" r="8"/><circle cx="15" cy="61" r="8"/><circle cx="65" cy="61" r="8"/><path d="m36 21-17 32M44 21l17 32M23 61h34"/></g>}
+        {kind === "server" && <g {...common}><rect x="13" y="8" width="54" height="64" rx="7"/><path d="M20 25h40M20 43h40M20 61h40"/><circle cx="26" cy="17" r="2" fill={ACCENT}/><circle cx="26" cy="35" r="2" fill={ACCENT}/><circle cx="26" cy="53" r="2" fill={ACCENT}/></g>}
+        {kind === "browser" && <g {...common}><rect x="9" y="12" width="62" height="55" rx="7"/><path d="M9 27h62M20 20h2M29 20h2M38 20h2M19 39h42M19 49h18M19 58h31"/></g>}
+      </svg>
+      <ArabicText size={25} color={ACCENT} weight={800}>{label}</ArabicText>
+    </div>
+  );
+};
+
+type CaptionCue = { text: string; startMs: number; endMs: number };
+
+const findCueFrame = (cues: CaptionCue[], terms: string[], fallback: number, fps: number) => {
+  const cue = cues.find((item) => terms.some((term) => item.text.toLowerCase().includes(term.toLowerCase())));
+  return cue ? Math.round((cue.startMs / 1000) * fps) : fallback;
+};
 
 type TextProps = {
   readonly children: React.ReactNode;
@@ -67,7 +100,9 @@ const SceneFrame: React.FC<{
   eyebrow: string;
   title: string;
   children: React.ReactNode;
-}> = ({ eyebrow, title, children }) => {
+  icon?: ConceptKind;
+  iconLabel?: string;
+}> = ({ eyebrow, title, children, icon, iconLabel }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const entrance = spring({ frame, fps, config: { damping: 18, stiffness: 90 } });
@@ -91,9 +126,10 @@ const SceneFrame: React.FC<{
           alignItems: "center",
         }}
       >
-        <ArabicText size={27} color={ACCENT} weight={700}>
-          {eyebrow}
-        </ArabicText>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 18, minHeight: 82 }}>
+          <ArabicText size={27} color={ACCENT} weight={700}>{eyebrow}</ArabicText>
+          {icon && iconLabel && <ConceptIcon kind={icon} label={iconLabel} frame={frame} />}
+        </div>
         <div
           style={{
             marginTop: 20,
@@ -134,7 +170,7 @@ const DeviceScene: React.FC = () => {
   const pulse = 0.5 + Math.sin(frame / 8) * 0.12;
 
   return (
-    <SceneFrame eyebrow="01 / البداية" title="تكتب العنوان ثم تضغط دخول">
+    <SceneFrame eyebrow="01 / البداية" title="تكتب العنوان ثم تضغط دخول" icon="device" iconLabel="جهازك">
       <div style={{ position: "relative", width: 900, height: 980, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ width: 820, height: 700, borderRadius: 30, padding: 14, background: "#182A3A", border: "3px solid #55748B", boxShadow: "0 30px 80px rgba(0,0,0,0.42)", display: "flex", flexDirection: "column" }}>
           <div style={{ height: 48, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", background: "#0A1724", borderRadius: "18px 18px 0 0" }}>
@@ -175,7 +211,7 @@ const RouterScene: React.FC = () => {
   const downlink = interpolate((frame + 42) % 120, [0, 55, 120], [0, 1, 0], { extrapolateRight: "clamp" });
   const packetX = interpolate(frame % 120, [0, 120], [145, 700]);
   return (
-    <SceneFrame eyebrow="02 / الشبكة المنزلية" title="الراوتر يفتح الطريق إلى الشبكة">
+    <SceneFrame eyebrow="02 / الشبكة المنزلية" title="الراوتر يفتح الطريق إلى الشبكة" icon="router" iconLabel="الراوتر">
       <div style={{ width: 850, height: 850, position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {[0, 1, 2].map((i) => (
           <div key={i} style={{ position: "absolute", width: 410 + i * 150, height: 410 + i * 150, border: `2px solid rgba(99,230,190,${0.28 - i * 0.06})`, borderRadius: "50%", rotate: `${spin * (i % 2 ? -1 : 1)}deg` }} />
@@ -218,7 +254,7 @@ const DnsScene: React.FC = () => {
   const queryPulse = interpolate(frame % 90, [0, 45, 90], [0.25, 1, 0.25]);
   const resolved = interpolate(frame, [95, 125], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <SceneFrame eyebrow="03 / دليل العناوين" title="DNS يحوّل الاسم إلى عنوان">
+    <SceneFrame eyebrow="03 / دليل العناوين" title="DNS يحوّل الاسم إلى عنوان" icon="dns" iconLabel="نظام DNS">
       <div style={{ width: 850, display: "flex", flexDirection: "column", alignItems: "center", gap: 38 }}>
         <div style={{ width: 690, padding: 34, borderRadius: 28, background: PANEL, border: "1px solid #31516A" }}>
           <ArabicText size={27} color={MUTED}>اسم يسهل علينا تذكّره</ArabicText>
@@ -255,7 +291,7 @@ const RouteScene: React.FC = () => {
   const routePoints = [[110,390],[270,220],[420,390],[580,170],[740,360]];
 
   return (
-    <SceneFrame eyebrow="04 / عبور البيانات" title="البيانات تقفز بين موجّهات كثيرة">
+    <SceneFrame eyebrow="04 / عبور البيانات" title="البيانات تقفز بين موجّهات كثيرة" icon="network" iconLabel="موجّهات الشبكة">
       <div style={{ width: 900, height: 850, display: "flex", flexDirection: "column", alignItems: "center" }}>
         <svg viewBox="0 0 850 780" width="850" height="780">
           {links.map(([a, b], i) => (
@@ -298,7 +334,7 @@ const ServerScene: React.FC = () => {
   const processing = interpolate(frame % 150, [0, 120, 150], [0.08, 1, 0.08]);
   const incoming = interpolate(frame % 150, [0, 55, 90], [0, 1, 0], { extrapolateRight: "clamp" });
   return (
-    <SceneFrame eyebrow="05 / الوصول إلى الخادم" title="الخادم يستقبل الطلب ويجهّز الصفحة">
+    <SceneFrame eyebrow="05 / الوصول إلى الخادم" title="الخادم يستقبل الطلب ويجهّز الصفحة" icon="server" iconLabel="الخادم">
       <div style={{ width: 850, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
         <div style={{ display: "flex", gap: 22 }}>
           {[0, 1, 2].map((rack) => (
@@ -345,7 +381,7 @@ const ReturnScene: React.FC = () => {
     { left: 0.33, top: 0.71, width: 0.67, height: 0.18, color: "#31516A" },
   ];
   return (
-    <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك">
+    <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك" icon="browser" iconLabel="المتصفح">
       <div style={{ width: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
         <div style={{ width: 700, height: 600, border: "8px solid #55748B", borderRadius: 30, background: "#0B1928", padding: 20, overflow: "hidden", position: "relative" }}>
           <div style={{ height: 42, borderRadius: 10, background: PANEL, marginBottom: 18, display: "flex", alignItems: "center", padding: "0 14px", gap: 8 }}>
@@ -375,7 +411,7 @@ const SummaryScene: React.FC = () => {
     ["٥", "تظهر الصفحة", "المتصفح"],
   ];
   return (
-    <SceneFrame eyebrow="الخلاصة" title="رحلة كاملة… في أجزاء من الثانية">
+    <SceneFrame eyebrow="الخلاصة" title="رحلة كاملة… في أجزاء من الثانية" icon="browser" iconLabel="الصفحة النهائية">
       <div style={{ width: 820, display: "flex", flexDirection: "column", gap: 17 }}>
         {steps.map(([number, label, tag], i) => {
           const reveal = spring({ frame: frame - i * 18, fps: 30, config: { damping: 16, stiffness: 110 } });
@@ -400,27 +436,56 @@ const SummaryScene: React.FC = () => {
 };
 
 export const InternetExplainer: React.FC = () => {
+  const { fps } = useVideoConfig();
+  const [cues, setCues] = useState<CaptionCue[]>([]);
+  const [handle] = useState(() => delayRender("load narration-synced scene timeline"));
+  useEffect(() => {
+    fetch(staticFile("captions/internet-explainer.json"))
+      .then((response) => response.json())
+      .then((data: CaptionCue[]) => { setCues(data); continueRender(handle); })
+      .catch(() => { setCues([]); continueRender(handle); });
+  }, [handle]);
+
+  const starts = [
+    findCueFrame(cues, ["عندما تكتب عنوان"], 0, fps),
+    findCueFrame(cues, ["الراوتر"], 180, fps),
+    findCueFrame(cues, ["نظام dns", "dns"], 450, fps),
+    findCueFrame(cues, ["حزم صغيرة", "حزمًا صغيرة", "حزم"], 720, fps),
+    findCueFrame(cues, ["يستضيف الموقع", "تصل إلى الخادم"], 1110, fps),
+    findCueFrame(cues, ["تعود إلى جهازك", "يرسل النتيجة"], 1440, fps),
+    findCueFrame(cues, ["كل ذلك يحدث", "هكذا يعمل الإنترنت"], 1860, fps),
+  ];
+  const fallbacks = [0, 180, 450, 720, 1110, 1440, 1860];
+  const duration = Math.max(1, Math.ceil(72 * fps));
+  const timeline = starts.reduce<number[]>((result, start, index) => {
+    const minimum = index === 0 ? 0 : result[index - 1] + 30;
+    const maximum = duration - (starts.length - index) * 30;
+    result.push(Math.min(maximum, Math.max(minimum, start || fallbacks[index])));
+    return result;
+  }, []);
+  const sceneDuration = (index: number) => Math.max(30, (timeline[index + 1] ?? duration) - timeline[index]);
+
   return (
     <AbsoluteFill style={{ backgroundColor: BG }}>
-      <Sequence from={0} durationInFrames={180} name="01 - الطلب من الهاتف">
+      <Sequence from={timeline[0]} durationInFrames={sceneDuration(0)} name="01 - narration synced">
         <DeviceScene />
       </Sequence>
-      <Sequence from={180} durationInFrames={270} name="02 - الراوتر">
+      <Sequence from={timeline[1]} durationInFrames={sceneDuration(1)} name="02 - narration synced">
         <RouterScene />
       </Sequence>
-      <Sequence from={450} durationInFrames={270} name="03 - DNS">
+      <Sequence from={timeline[2]} durationInFrames={sceneDuration(2)} name="03 - narration synced">
         <DnsScene />
       </Sequence>
-      <Sequence from={720} durationInFrames={390} name="04 - مسار البيانات">
+      <Sequence from={timeline[3]} durationInFrames={sceneDuration(3)} name="04 - narration synced">
         <RouteScene />
       </Sequence>
-      <Sequence from={1110} durationInFrames={330} name="05 - الخادم">
+      <Sequence from={timeline[4]} durationInFrames={sceneDuration(4)} name="05 - narration synced">
         <ServerScene />
       </Sequence>
-      <Sequence from={1440} durationInFrames={420} name="06 - عودة البيانات">
+      <Sequence from={timeline[5]} durationInFrames={sceneDuration(5)} name="06 - narration synced">
         <ReturnScene />
       </Sequence>
-      <Sequence from={1860} durationInFrames={300} name="07 - الخلاصة">
+      <Sequence from={timeline[6]} durationInFrames={sceneDuration(6)} name="07 - narration synced">
         <SummaryScene />
       </Sequence>
       <Captions />
