@@ -10,7 +10,8 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       {scenesData.scenes.map((scene) => {
-        if (scene.type === "explainer") {
+        const sceneType = "type" in scene ? scene.type : undefined;
+        if (sceneType === "explainer") {
           return (
             <Composition
               key={scene.id}
@@ -24,7 +25,7 @@ export const RemotionRoot: React.FC = () => {
             />
           );
         }
-        if (scene.type === "ad") {
+        if (sceneType === "ad") {
           return (
             <Composition
               key={scene.id}
@@ -54,7 +55,6 @@ export const RemotionRoot: React.FC = () => {
             height={1920}
             defaultProps={{
               titleText: scene.title,
-              subtitleText: scene.subtitle,
               titleColor: scene.color,
               bgFrom: scene.bgFrom,
               bgTo: scene.bgTo,
