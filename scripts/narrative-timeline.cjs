@@ -36,18 +36,14 @@ const buildSceneTimeline = ({ cues, anchors, fps, durationSeconds, minSceneSecon
     return cue ? Math.round((cue.startMs / 1000) * fps) : fallback;
   });
 
-  const starts = rawStarts.map((raw, index) => {
-    const lowerBound = index === 0 ? 0 : startsPlaceholder(index - 1) + minimumFrames;
+  const starts = [];
+  for (let index = 0; index < rawStarts.length; index += 1) {
+    const lowerBound = index === 0 ? 0 : starts[index - 1] + minimumFrames;
     const upperBound = totalFrames - (anchors.length - index) * minimumFrames;
-    return Math.min(upperBound, Math.max(lowerBound, Math.round(raw)));
-  });
-
-  function startsPlaceholder(index) {
-    return starts[index];
+    starts.push(Math.min(upperBound, Math.max(lowerBound, Math.round(rawStarts[index]))));
   }
 
   const durations = starts.map((start, index) => (starts[index + 1] ?? totalFrames) - start);
-  if (starts[0] !== 0) starts[0] = 0;
   if (durations.some((duration) => duration < minimumFrames)) {
     throw new Error("Resolved scene timeline contains a scene shorter than its minimum duration");
   }
