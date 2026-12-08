@@ -30,7 +30,7 @@ jobs:
           done
       - name: Generate ambient music
         run: |
-          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=30" -f lavfi -i "sine=frequency=165:duration=30" -f lavfi -i "sine=frequency=220:duration=30" -filter_complex "[0:a][1:a][2:a]amix=inputs=3:duration=shortest,lowpass=f=600,highpass=f=60" audio/ambient.mp3
+          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=90" -f lavfi -i "sine=frequency=165:duration=90" -f lavfi -i "sine=frequency=220:duration=90" -filter_complex "[0:a][1:a][2:a]amix=inputs=3:duration=shortest,lowpass=f=600,highpass=f=60" audio/ambient.mp3
       - name: Convert SRT to captions JSON
         run: |
           mkdir -p public/captions
