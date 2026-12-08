@@ -217,7 +217,7 @@ const DnsScene: React.FC = () => {
         </div>
         <div style={{ height: 110, display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
           <div style={{ width: 4, height: 100, background: LINE }} />
-          <div style={{ position: "absolute", top: 18, width: 24, height: 24, borderRadius: "50%", background: ACCENT, top: 18 + scan * 56 }} />
+          <div style={{ position: "absolute", width: 24, height: 24, borderRadius: "50%", background: ACCENT, top: 18 + scan * 56 }} />
           <ArabicText size={28} color={ACCENT} style={{ position: "absolute", right: 110, width: 240 }}>بحث عن العنوان</ArabicText>
         </div>
         <div style={{ width: 690, padding: 34, borderRadius: 28, background: PANEL_ALT, border: `2px solid rgba(99,230,190,${0.4 + reveal * 0.6})`, opacity: 0.35 + reveal * 0.65, transform: `translateY(${(1 - reveal) * 24}px)` }}>
