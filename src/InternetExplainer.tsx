@@ -125,50 +125,42 @@ const SceneFrame: React.FC<{
 
 const DeviceScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const tap = interpolate(frame, [42, 52, 62, 72], [1, 0.92, 1, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const packetY = interpolate(frame, [70, 155], [690, 260], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const cursorX = interpolate(frame, [0, 34, 58, 70], [650, 650, 470, 470], { extrapolateRight: "clamp" });
+  const cursorY = interpolate(frame, [0, 34, 58, 70], [255, 255, 565, 565], { extrapolateRight: "clamp" });
+  const click = interpolate(frame, [58, 63, 68, 74], [0, 1, 0, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const buttonScale = interpolate(frame, [58, 62, 68], [1, 0.94, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const packet = interpolate(frame, [72, 115, 170], [0, 1, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pulse = 0.5 + Math.sin(frame / 8) * 0.12;
 
   return (
-    <SceneFrame eyebrow="01 / البداية" title="كلّ شيء يبدأ بطلبٍ صغير">
-      <div style={{ position: "relative", width: 820, height: 980, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div
-          style={{
-            width: 480,
-            height: 820,
-            border: "9px solid #7890A5",
-            borderRadius: 66,
-            background: "#0B1928",
-            padding: 28,
-            boxShadow: "0 0 0 2px #203B50",
-            scale: tap,
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <div style={{ width: 100, height: 9, borderRadius: 9, background: "#7890A5", alignSelf: "center", marginBottom: 42 }} />
-          <div style={{ border: "1px solid #31516A", borderRadius: 20, padding: "18px 22px", background: PANEL }}>
-            <ArabicText size={25} color={MUTED} align="right" weight={500}>عنوان الموقع</ArabicText>
-            <div style={{ marginTop: 8, fontSize: 34, color: INK, textAlign: "left", fontFamily: "Arial, sans-serif" }}>example.com</div>
+    <SceneFrame eyebrow="01 / البداية" title="تكتب العنوان ثم تضغط دخول">
+      <div style={{ position: "relative", width: 900, height: 980, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 820, height: 700, borderRadius: 30, padding: 14, background: "#182A3A", border: "3px solid #55748B", boxShadow: "0 30px 80px rgba(0,0,0,0.42)", display: "flex", flexDirection: "column" }}>
+          <div style={{ height: 48, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", background: "#0A1724", borderRadius: "18px 18px 0 0" }}>
+            {["#FF6B6B", "#FFD166", "#63E6BE"].map((color) => <div key={color} style={{ width: 12, height: 12, borderRadius: "50%", background: color }} />)}
+            <div style={{ flex: 1, marginLeft: 20, borderRadius: 12, background: "#20384C", padding: "7px 18px", color: "#D8E5EF", fontSize: 19, fontFamily: "Arial, sans-serif", textAlign: "left" }}>https://example.com</div>
           </div>
-          <div style={{ marginTop: 36, borderRadius: 22, padding: 28, background: PANEL_ALT, flex: 1, justifyContent: "center", display: "flex", flexDirection: "column" }}>
-            <ArabicText size={38} weight={700}>أريد فتح صفحة الويب</ArabicText>
-            <div style={{ marginTop: 34, alignSelf: "center", borderRadius: 18, background: ACCENT, padding: "16px 52px", transform: `scale(${tap})` }}>
-              <ArabicText size={30} color={BG} weight={800}>انتقال</ArabicText>
+          <div style={{ flex: 1, background: "#F4F7FA", borderRadius: "0 0 18px 18px", padding: "42px 48px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22 }}>
+            <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ color: "#132B40", fontSize: 25, fontWeight: 800 }}>EXAMPLE</div>
+              <div style={{ display: "flex", gap: 20, color: "#526579", fontSize: 17 }}><span>الرئيسية</span><span>الخدمات</span><span>اتصل بنا</span></div>
             </div>
+            <div style={{ width: "100%", height: 2, background: "#E1E8EF" }} />
+            <div style={{ marginTop: 18, color: "#142B40", fontSize: 44, fontWeight: 800, textAlign: "center", fontFamily: "Noto Sans Arabic, Tahoma, sans-serif" }}>مرحباً بك في موقعنا</div>
+            <div style={{ color: "#64788B", fontSize: 23, textAlign: "center", fontFamily: "Noto Sans Arabic, Tahoma, sans-serif" }}>كل ما تحتاجه يبدأ من هنا</div>
+            <div style={{ marginTop: 24, transform: `scale(${buttonScale})`, borderRadius: 14, padding: "17px 58px", background: "#147D69", color: "white", fontSize: 27, fontWeight: 800, boxShadow: "0 8px 0 #0D5C4E, 0 14px 28px rgba(20,125,105,0.22)" }}>دخول إلى الموقع</div>
           </div>
-          <div style={{ width: 110, height: 8, borderRadius: 8, background: "#7890A5", alignSelf: "center", marginTop: 22 }} />
         </div>
-        <div style={{ position: "absolute", left: 120, top: packetY, width: 34, height: 34, borderRadius: 10, background: ACCENT, opacity: pulse, boxShadow: "0 0 0 12px rgba(99,230,190,0.12)" }} />
-        <div style={{ position: "absolute", right: 35, bottom: 35, border: "1px solid #31516A", borderRadius: 18, padding: "14px 22px", background: PANEL }}>
-          <ArabicText size={25} color={MUTED}>طلب بيانات</ArabicText>
+        <div style={{ position: "absolute", left: 0, top: 820, width: 900, height: 18, borderRadius: "0 0 50% 50%", background: "#29465D", opacity: 0.8 }} />
+        <div style={{ position: "absolute", left: 0, top: 850, width: 900, height: 22, borderRadius: 14, background: "#3B5B73" }} />
+        <svg viewBox="0 0 42 56" width="54" height="70" style={{ position: "absolute", left: cursorX, top: cursorY, filter: "drop-shadow(0 3px 3px rgba(0,0,0,0.55))", zIndex: 5 }}>
+          <path d="M3 2 L3 43 L13 33 L21 52 L29 48 L21 29 L36 28 Z" fill="#FFFFFF" stroke="#101820" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+        <div style={{ position: "absolute", left: 470, top: 565, width: 30 + click * 45, height: 30 + click * 45, border: "4px solid #147D69", borderRadius: "50%", opacity: click * 0.8, transform: "translate(-50%, -50%)" }} />
+        <div style={{ position: "absolute", right: 36, bottom: 28, borderRadius: 16, background: PANEL, border: "1px solid #31516A", padding: "12px 20px", opacity: packet }}>
+          <ArabicText size={24} color={ACCENT}>تم إرسال طلب فتح الصفحة</ArabicText>
         </div>
+        <div style={{ position: "absolute", left: 120, top: 720, width: 24, height: 24, borderRadius: 8, background: ACCENT, opacity: packet * pulse, boxShadow: "0 0 0 10px rgba(99,230,190,0.14)" }} />
       </div>
     </SceneFrame>
   );
