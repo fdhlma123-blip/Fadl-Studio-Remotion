@@ -15,6 +15,8 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci || npm install
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Ensure browser
         run: npx remotion browser ensure
       - name: Generate Arabic TTS and SRT
@@ -24,36 +26,28 @@ jobs:
           for id in $(jq -r '.scenes[].id' scenes.json); do
             script=$(jq -r ".scenes[] | select(.id==\"$id\") | (.script // .subtitle)" scenes.json)
             voice=$(jq -r ".scenes[] | select(.id==\"$id\") | .voice" scenes.json)
-            echo "TTS for $id ($voice)"
             edge-tts --voice "$voice" --text "$script" --write-media "audio/$id.mp3" --write-subtitles "audio/$id.srt"
-            echo "Generated: $(ls -la audio/$id.* 2>/dev/null || echo 'NONE')"
           done
+      - name: Generate ambient music
+        run: |
+          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=30" -f lavfi -i "sine=frequency=165:duration=30" -f lavfi -i "sine=frequency=220:duration=30" -filter_complex "[0:a][1:a][2:a]amix=inputs=3:duration=shortest,lowpass=f=600,highpass=f=60" audio/ambient.mp3
       - name: Convert SRT to captions JSON
         run: |
           mkdir -p public/captions
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            if [ -f "audio/$id.srt" ]; then
-              node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json"
-              echo "captions/$id.json has $(wc -c < public/captions/$id.json) bytes"
-            else
-              echo "[]" > "public/captions/$id.json"
-              echo "MISSING SRT for $id"
-            fi
+            node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json" 2>/dev/null || echo "[]" > "public/captions/$id.json"
           done
       - name: Render all scenes (no audio)
         run: |
           mkdir -p out
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            echo "Rendering $id"
             npx remotion render "$id" "out/$id.mp4"
           done
-      - name: Install FFmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Mux audio into videos
+      - name: Mux voice + music
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
             if [ -f "audio/$id.mp3" ]; then
-              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -c:v copy -c:a aac -af "apad" -shortest -map 0:v:0 -map 1:a:0 "out/${id}-final.mp4"
+              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -i "audio/ambient.mp3" -filter_complex "[1:a]apad=pad_dur=25[v];[2:a]volume=0.12[m];[v][m]amix=inputs=2:duration=first[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -shortest "out/${id}-final.mp4"
               mv "out/${id}-final.mp4" "out/$id.mp4"
             fi
           done
