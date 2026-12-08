@@ -457,7 +457,6 @@ export const InternetExplainer: React.FC = () => {
     minSceneSeconds: 1,
   });
   const timeline = resolvedTimeline.starts;
-  const duration = resolvedTimeline.totalFrames;
   const sceneDuration = (index: number) => resolvedTimeline.durations[index];
 
   return (
