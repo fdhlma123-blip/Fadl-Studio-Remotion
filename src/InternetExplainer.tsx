@@ -253,10 +253,6 @@ const RouteScene: React.FC = () => {
   const links = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[1,3],[2,5],[0,6]];
   const progress = (frame % 150) / 150;
   const routePoints = [[110,390],[270,220],[420,390],[580,170],[740,360]];
-  const segment = Math.min(3, Math.floor(progress * 4));
-  const local = progress * 4 - segment;
-  const x = routePoints[segment][0] + (routePoints[segment + 1][0] - routePoints[segment][0]) * local;
-  const y = routePoints[segment][1] + (routePoints[segment + 1][1] - routePoints[segment][1]) * local;
 
   return (
     <SceneFrame eyebrow="04 / عبور البيانات" title="البيانات تقفز بين موجّهات كثيرة">
@@ -339,7 +335,6 @@ const ServerScene: React.FC = () => {
 
 const ReturnScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const assembled = interpolate(frame, [30, 180], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const returnPacket = interpolate(frame % 110, [0, 110], [0, 1]);
   const browserGlow = interpolate(frame, [130, 175, 210], [0, 1, 0.35], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const blocks = [
