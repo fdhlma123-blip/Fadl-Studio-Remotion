@@ -15,6 +15,13 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci || npm install
+      - name: Typecheck project
+        run: npx tsc --noEmit
+      - name: Test Arabic subtitle parser
+        run: |
+          printf '1\r\n00:00:00,000 --> 00:00:01,000\r\nمرحبا بالعالم\r\n\r\n2\r\n00:00:01,250 --> 00:00:02,500\r\nرحلة البيانات\r\n' > /tmp/sample.srt
+          node scripts/srt-to-captions.js /tmp/sample.srt /tmp/captions.json
+          node -e 'const c = require("/tmp/captions.json"); if (c.length !== 2 || c[0].startMs !== 0 || c[1].startMs !== 1250) process.exit(1);'
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Ensure browser
@@ -30,7 +37,7 @@ jobs:
           done
       - name: Generate ambient music
         run: |
-          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=30" -f lavfi -i "sine=frequency=165:duration=30" -f lavfi -i "sine=frequency=220:duration=30" -filter_complex "[0:a][1:a][2:a]amix=inputs=3:duration=shortest,lowpass=f=600,highpass=f=60" audio/ambient.mp3
+          ffmpeg -y -f lavfi -i "sine=frequency=110:duration=90" -f lavfi -i "sine=frequency=165:duration=90" -f lavfi -i "sine=frequency=220:duration=90" -filter_complex "[0:a][1:a][2:a]amix=inputs=3:duration=shortest,lowpass=f=600,highpass=f=60" audio/ambient.mp3
       - name: Convert SRT to captions JSON
         run: |
           mkdir -p public/captions
@@ -47,7 +54,7 @@ jobs:
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
             if [ -f "audio/$id.mp3" ]; then
-              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -i "audio/ambient.mp3" -filter_complex "[1:a]apad=pad_dur=25[v];[2:a]volume=0.12[m];[v][m]amix=inputs=2:duration=first[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -shortest "out/${id}-final.mp4"
+              ffmpeg -y -i "out/$id.mp4" -i "audio/$id.mp3" -i "audio/ambient.mp3" -filter_complex "[1:a]apad=pad_dur=90[v];[2:a]volume=0.12[m];[v][m]amix=inputs=2:duration=first[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -shortest "out/${id}-final.mp4"
               mv "out/${id}-final.mp4" "out/$id.mp4"
             fi
           done
