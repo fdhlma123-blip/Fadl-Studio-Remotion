@@ -1,3 +1,4 @@
+import { Captions } from "./Captions";
 import {
   AbsoluteFill,
   Easing,

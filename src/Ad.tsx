@@ -1,3 +1,4 @@
+import { Captions } from "./Captions";
 import {
   AbsoluteFill,
   Sequence,
@@ -36,7 +37,6 @@ const FadeScene: React.FC<{
       }}
     >
       {children}
-      <Captions />
     </AbsoluteFill>
   );
 };
@@ -55,6 +55,7 @@ export const Ad: React.FC<AdProps> = ({
         background: `linear-gradient(160deg, ${bgFrom} 0%, ${bgTo} 100%)`,
       }}
     >
+      <Captions />
       {/* Scene 1: 0-4s — Logo */}
       <Sequence from={0} durationInFrames={4 * fps}>
         <FadeScene duration={4 * fps}>
@@ -156,7 +157,6 @@ export const Ad: React.FC<AdProps> = ({
           </div>
         </FadeScene>
       </Sequence>
-      <Captions />
     </AbsoluteFill>
   );
 };
