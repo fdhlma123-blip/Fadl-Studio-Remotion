@@ -20,4 +20,16 @@ const unknown = validateVisualAssetPlan(narration, [...selected, "random-stock-p
 assert.equal(unknown.valid, false);
 assert.ok(unknown.unknown.includes("random-stock-photo"));
 assert.ok(VISUAL_ASSETS.every((asset) => asset.assetType.startsWith("original-")));
-console.log("PASS visual asset selection: semantic coverage, no duplicates, unknown and missing assets rejected");
+const satellite = selectVisualAssets("كيف تعمل الأقمار الصناعية ونظام GPS؟").map((asset) => asset.id);
+assert.ok(satellite.includes("satellite-orbit"));
+assert.ok(satellite.includes("map-navigation"));
+const sleep = selectVisualAssets("ماذا يحدث في الدماغ أثناء النوم؟").map((asset) => asset.id);
+assert.ok(sleep.includes("brain-sleep"));
+const android = selectVisualAssets("كيف يستخدم أندرويد ذاكرة RAM؟").map((asset) => asset.id);
+assert.ok(android.includes("android-interface"));
+assert.ok(android.includes("memory-chip"));
+const ai = selectVisualAssets("شرح الذكاء الاصطناعي والشبكات العصبية").map((asset) => asset.id);
+assert.ok(ai.includes("ai-neural-network"));
+const inventory = selectVisualAssets("تطبيق لإدارة المخزون والديون والمبيعات").map((asset) => asset.id);
+assert.ok(inventory.includes("finance-ledger"));
+console.log("PASS visual asset selection: semantic coverage across internet, satellite, sleep, Android, AI, and inventory topics");
