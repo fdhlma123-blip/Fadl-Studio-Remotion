@@ -12,7 +12,7 @@
 | Identity | Topic-selected theme presets | Theme-selection tests |
 | Transitions | Animated wipes between scene sequences | Full render and representative frames |
 | Visual QA | Scene samples and final recap frame | PNG integrity, luminance, uniqueness, minimum recap duration |
-| Platform output | Portrait master, landscape/square canvas adaptations | FFprobe dimensions, codecs, duration, audio |
+| Platform output | Portrait master, landscape/square canvas adaptations | FFprobe dimensions, codecs, duration, audio |\n| Final report | One report covering all scene/ratio outputs | Every output inspected, QA and SFX provenance included |
 
 ## Aspect-ratio adaptation policy
 
@@ -23,3 +23,4 @@ A future native landscape/square layout should reposition the same scene element
 ## Human review
 
 Automated QA does not judge story quality, factual accuracy, voice pronunciation, music taste, subtitle reading speed, or every transition by sight and sound. Before publishing a high-stakes or commercial video, review the full rendered video and listen to the complete audio.
+\n\n## Final production report\n\nThe workflow writes `out/production-report.json` only after the portrait masters, platform adaptations, visual QA, and SFX manifest are present. The report includes each output's codec, dimensions, frame rate, duration, audio peak, file size, and pass/fail state. It fails the workflow if any expected file or QA evidence is missing.\n
