@@ -20,8 +20,8 @@ EVENTS = [
 def normalize(value):
     import re
     text = str(value or "").lower()
-    text = re.sub(r"[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]", "", text)
-    return text.replace("\\u0640", "").strip("،؛,.!?؟:()[]{}")
+    text = re.sub(r"[\u064B-\u065F\u0670\u06D6-\u06ED]", "", text)
+    return text.replace("\u0640", "").strip("،؛,.!?؟:()[]{}")
 
 def build_events(captions):
     events = []
