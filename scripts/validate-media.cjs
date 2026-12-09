@@ -49,7 +49,7 @@ for (const file of files) {
     "-hide_banner", "-i", file, "-vn", "-af", "volumedetect", "-f", "null", "-",
   ], { encoding: "utf8" });
   const diagnostic = `${loudness.stdout || ""}\n${loudness.stderr || ""}`;
-  const peakMatch = diagnostic.match(/max_volume:\s*(-?\\d+(?:\\.\\d+)?) dB/);
+  const peakMatch = diagnostic.match(/max_volume:\s*(-?\d+(?:\.\d+)?) dB/);
   if (loudness.status !== 0 || !peakMatch) errors.push("audio peak could not be measured");
   else if (Number(peakMatch[1]) > 0) errors.push("audio peak clips above 0 dBFS");
 
