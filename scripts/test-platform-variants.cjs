@@ -22,13 +22,13 @@ try {
   for (const [name, width, height] of [["master-16x9.mp4", 1920, 1080], ["master-1x1.mp4", 1080, 1080]]) {
     const file = path.join(outputDir, name);
     assert.ok(fs.existsSync(file), `missing ${name}`);
-    const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,sample_rate,channels", "-of", "json", file], { encoding: "utf8" });
+    const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels", "-of", "json", file], { encoding: "utf8" });
     assert.equal(probe.status, 0, probe.stderr);
     const streams = JSON.parse(probe.stdout).streams;
     const video = streams.find((stream) => stream.codec_type === "video");
     const audio = streams.find((stream) => stream.codec_type === "audio");
     assert.equal(video.width, width);
-    assert.equal(video.height, height);
+    assert.equal(video.height, height);\n    assert.equal(video.r_frame_rate, "30/1");
     assert.equal(audio.codec_name, "aac");
     assert.equal(audio.sample_rate, "48000");
     assert.equal(audio.channels, 2);
