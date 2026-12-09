@@ -28,7 +28,8 @@ try {
     const video = streams.find((stream) => stream.codec_type === "video");
     const audio = streams.find((stream) => stream.codec_type === "audio");
     assert.equal(video.width, width);
-    assert.equal(video.height, height);\n    assert.equal(video.r_frame_rate, "30/1");
+    assert.equal(video.height, height);
+    assert.equal(video.r_frame_rate, "30/1");
     assert.equal(audio.codec_name, "aac");
     assert.equal(audio.sample_rate, "48000");
     assert.equal(audio.channels, 2);
