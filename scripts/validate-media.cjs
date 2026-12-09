@@ -3,9 +3,27 @@
 const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 
-const files = process.argv.slice(2);
+const args = process.argv.slice(2);
+let expectedWidth = 1080;
+let expectedHeight = 1920;
+const files = [];
+for (let index = 0; index < args.length; index += 1) {
+  if (args[index] === "--dimensions") {
+    const value = args[index + 1] || "";
+    const match = value.match(/^(\\d+)x(\\d+)$/);
+    if (!match) {
+      console.error("Expected --dimensions WIDTHxHEIGHT");
+      process.exit(2);
+    }
+    expectedWidth = Number(match[1]);
+    expectedHeight = Number(match[2]);
+    index += 1;
+  } else {
+    files.push(args[index]);
+  }
+}
 if (files.length === 0) {
-  console.error("Usage: node scripts/validate-media.cjs <video.mp4> [video.mp4 ...]");
+  console.error("Usage: node scripts/validate-media.cjs [--dimensions WIDTHxHEIGHT] <video.mp4> [video.mp4 ...]");
   process.exit(2);
 }
 
@@ -40,7 +58,7 @@ for (const file of files) {
   const duration = Number(metadata.format?.duration);
   const errors = [];
   if (!video || video.codec_name !== "h264") errors.push("missing H.264 video stream");
-  if (video && (video.width !== 1080 || video.height !== 1920)) errors.push("unexpected video dimensions");
+  if (video && (video.width !== expectedWidth || video.height !== expectedHeight)) errors.push(`unexpected video dimensions (expected ${expectedWidth}x${expectedHeight})`);
   if (!audio || audio.codec_name !== "aac") errors.push("missing AAC audio stream");
   if (audio && (audio.sample_rate !== "48000" || audio.channels !== 2)) errors.push("audio must be 48 kHz stereo");
   if (!Number.isFinite(duration) || duration <= 0) errors.push("invalid media duration");
