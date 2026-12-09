@@ -49,7 +49,7 @@ async def main():
         path.parent.mkdir(parents=True, exist_ok=True)
 
     audio_chunks, word_cues = [], []
-    communicate = edge_tts.Communicate(args.text, args.voice)
+    communicate = edge_tts.Communicate(\n        args.text, args.voice, boundary="WordBoundary"\n    )
     async for chunk in communicate.stream():
         if chunk["type"] == "audio":
             audio_chunks.append(chunk["data"])
