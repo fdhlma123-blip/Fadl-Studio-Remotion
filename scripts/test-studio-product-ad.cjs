@@ -1,0 +1,18 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const root=fs.readFileSync("src/Root.tsx","utf8");
+const ad=fs.readFileSync("src/StudioProductAd.tsx","utf8");
+const manifest=JSON.parse(fs.readFileSync("scenes.json","utf8"));
+const scene=manifest.scenes.find(s=>s.id==="studio-product-ad");
+assert.ok(scene,"studio product ad must be in the production manifest");
+assert.equal(scene.type,"studio-ad");
+assert.equal(scene.durationInSeconds,30);
+assert.match(scene.script,/فهم فكرتك/);
+assert.match(scene.script,/أسلوبا بصريا/);
+assert.match(scene.script,/التعليق الصوتي/);
+assert.match(root,/component=\{StudioProductAd\}/);
+for(const cue of ["من فكرة… إلى فيديو","يبدأ بفهم فكرتك","أسلوب بصري يناسب موضوعك","كل تفصيل في توقيته","فيديو جاهز ليحكي فكرتك"]) assert.ok(ad.includes(cue),`missing ad beat: ${cue}`);
+for(const component of ["IntroVisual","PipelineVisual","FinalVisual","Captions"]) assert.ok(ad.includes(component));
+assert.equal((ad.match(/<Sequence from=/g)||[]).length,5,"five distinct story beats are required");
+console.log("PASS studio product ad: 30-second Arabic brief, five animated story beats, visual process and captions");

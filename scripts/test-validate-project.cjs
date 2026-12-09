@@ -29,4 +29,5 @@ const noArabic = validateProject({ scenes: [{ ...validScene, narrationScript: "T
 assert.ok(noArabic.errors.some((error) => error.includes("Arabic text")));
 assert.equal(validateProject({ scenes: [] }).valid, false);
 assert.equal(validateProject({ scenes: [{ ...validScene, id: "channel-power-ad", type: "channel-ad", narrationScript: undefined, script: "هذه قناتنا وهذا إعلاننا." }] }).valid, true);
+assert.equal(validateProject({ scenes: [{ id: "studio-product-ad", type: "studio-ad", title: "من فكرة إلى فيديو", subtitle: "إعلان فضل ستوديو", durationInSeconds: 30, voice: "ar-SA-HamedNeural", script: "حوّل فكرتك إلى فيديو احترافي." }] }).valid, true);
 console.log("PASS project validation: IDs, Arabic narration, voice, duration, scene type, and visual manifest");

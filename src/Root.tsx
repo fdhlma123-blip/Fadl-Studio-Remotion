@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { SmartVisualScene } from "./SmartVisualScene";
 import { ChannelPowerAd } from "./ChannelPowerAd";
+import { StudioProductAd } from "./StudioProductAd";
 import { InternetExplainer } from "./InternetExplainer";
 import scenesData from "../scenes.json";
 import { selectOutputDirection } from "./visual/output-director.cjs";
@@ -25,6 +26,19 @@ export const RemotionRoot: React.FC = () => {
               defaultProps={{
                 ...selectOutputDirection(`${scene.title} ${scene.subtitle}`, "narrationScript" in scene ? scene.narrationScript : ""),
               }}
+            />
+          );
+        }
+        if (sceneType === "studio-ad") {
+          return (
+            <Composition
+              key={scene.id}
+              id={scene.id}
+              component={StudioProductAd}
+              durationInFrames={scene.durationInSeconds * FPS}
+              fps={FPS}
+              width={1080}
+              height={1920}
             />
           );
         }
