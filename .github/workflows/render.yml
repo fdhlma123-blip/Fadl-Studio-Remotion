@@ -52,8 +52,10 @@ jobs:
           mkdir -p audio/sfx
           for id in $(jq -r '.scenes[].id' scenes.json); do
             duration=$(jq -r --arg id "$id" '.scenes[] | select(.id==$id) | .durationInSeconds' scenes.json)
-            python3 scripts/generate-event-sfx.py --captions "public/captions/$id.json" --duration-ms "$((duration * 1000))" --output "audio/sfx/$id.wav"
+            python3 scripts/generate-event-sfx.py --captions "public/captions/$id.json" --duration-ms "$((duration * 1000))" --output "audio/sfx/$id.wav" > "audio/sfx/$id.events.json"
           done
+      - name: Validate internet explainer SFX manifest
+        run: python3 scripts/validate-sfx-manifest.py audio/sfx/internet-explainer.events.json 72000
       - name: Test narration timeline engine
         run: node scripts/test-narrative-timeline.cjs
       - name: Test event sound-effect generator
@@ -85,7 +87,9 @@ jobs:
       - name: Validate final media and audio peaks
         run: node scripts/validate-media.cjs out/*.mp4
       - name: Extract and validate representative explainer frames
-        run: node scripts/visual-qa.cjs out/internet-explainer.mp4 public/captions/internet-explainer.json out/visual-qa
+        run: |
+          node scripts/visual-qa.cjs out/internet-explainer.mp4 public/captions/internet-explainer.json out/visual-qa
+          cp audio/sfx/internet-explainer.events.json out/visual-qa/sfx-events.json
       - name: Upload all videos
         uses: actions/upload-artifact@v4
         with:
