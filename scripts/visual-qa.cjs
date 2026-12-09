@@ -19,9 +19,10 @@ const anchors = [
   { id: "network", terms: ["حزم صغيرة", "حزمًا صغيرة", "حزم"], fallbackFrame: 720 },
   { id: "server", terms: ["يستضيف الموقع", "تصل إلى الخادم", "الخادم"], fallbackFrame: 1110 },
   { id: "return", terms: ["تعود إلى جهازك", "يرسل النتيجة"], fallbackFrame: 1440 },
-  { id: "summary", terms: ["كل ذلك يحدث", "هكذا يعمل الإنترنت"], fallbackFrame: 1860 },
+  { id: "summary", terms: ["يعيد المتصفح ترتيب الأجزاء", "يجمعها", "يرسم الصفحة", "كل ذلك يحدث", "هكذا يعمل الإنترنت"], fallbackFrame: 1860 },
 ];
 const timeline = buildSceneTimeline({ cues: captions, anchors, fps: 30, durationSeconds: 72, minSceneSeconds: 1 });
+if (timeline.durations[6] < 75) throw new Error("Summary scene is too short to reveal all five recap steps (minimum 2.5 seconds).");
 fs.mkdirSync(outputDir, { recursive: true });
 const shots = [];
 const hashes = new Set();
@@ -54,7 +55,14 @@ for (let index = 0; index < anchors.length; index += 1) {
   shots.push({ scene: anchors[index].id, frame, timestampSeconds: Number(timestamp.toFixed(3)), image: output, yAverage, sha256, status: errors.length ? "fail" : "pass", errors });
   if (errors.length) failed = true;
 }
-const report = { video, fps: 30, resolution: "360px preview frames", checkedScenes: shots.length, passed: shots.filter((shot) => shot.status === "pass").length, failed: shots.filter((shot) => shot.status === "fail").length, shots };
+const finalSummaryFrame = timeline.starts[6] + timeline.durations[6] - 3;
+const finalSummaryPath = path.join(outputDir, "08-summary-complete.png");
+const finalSummaryTimestamp = finalSummaryFrame / 30;
+const finalExtraction = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-ss", finalSummaryTimestamp.toFixed(3), "-i", video, "-frames:v", "1", "-vf", "scale=360:-1", finalSummaryPath], { encoding: "utf8" });
+const finalSummaryValid = finalExtraction.status === 0 && fs.existsSync(finalSummaryPath) && fs.statSync(finalSummaryPath).size > 1500;
+if (!finalSummaryValid) failed = true;
+shots.push({ scene: "summary-complete", frame: finalSummaryFrame, timestampSeconds: Number(finalSummaryTimestamp.toFixed(3)), image: finalSummaryPath, status: finalSummaryValid ? "pass" : "fail", errors: finalSummaryValid ? [] : ["final summary frame extraction failed"] });
+const report = { video, fps: 30, resolution: "360px preview frames", checkedScenes: shots.length, passed: shots.filter((shot) => shot.status === "pass").length, failed: shots.filter((shot) => shot.status === "fail").length, summaryDurationFrames: timeline.durations[6], shots };
 fs.writeFileSync(path.join(outputDir, "qa-report.json"), JSON.stringify(report, null, 2) + "\n");
 console.log(JSON.stringify(report, null, 2));
 if (failed) process.exit(1);
