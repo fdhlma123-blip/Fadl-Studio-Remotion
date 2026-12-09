@@ -17,19 +17,33 @@ EVENTS = [
     ("page", ("المتصفح", "الصفحة", "يرسم الصفحة")),
 ]
 
+def normalize(value):
+    import re
+    text = str(value or "").lower()
+    text = re.sub(r"[\u064B-\u065F\u0670\u06D6-\u06ED]", "", text)
+    return text.replace("\u0640", "").strip("،؛,.!?؟:()[]{}")
+
 def build_events(captions):
     events = []
     last_by_kind = {}
     for cue in captions:
-        text = str(cue.get("text", "")).lower()
+        text = normalize(cue.get("text", ""))
         for kind, terms in EVENTS:
-            if kind in last_by_kind and cue.get("startMs", 0) - last_by_kind[kind] < 1400:
+            matched_term = next((term for term in terms if normalize(term) in text), None)
+            if not matched_term:
                 continue
-            if any(term in text for term in terms):
-                events.append({"kind": kind, "startMs": max(0, int(cue.get("startMs", 0)))})
-                last_by_kind[kind] = cue.get("startMs", 0)
-                break
-    return events
+            words = cue.get("words", [])
+            trigger_tokens = normalize(matched_term).split()
+            word_match = next((
+                word for word in words
+                if any(token == normalize(word.get("word", "")) for token in trigger_tokens)
+            ), None)
+            start_ms = int(word_match.get("startMs", cue.get("startMs", 0))) if word_match else int(cue.get("startMs", 0))
+            if kind in last_by_kind and start_ms - last_by_kind[kind] < 1400:
+                continue
+            events.append({"kind": kind, "startMs": max(0, start_ms), "timingSource": "word-boundary" if word_match else "caption-cue"})
+            last_by_kind[kind] = start_ms
+    return sorted(events, key=lambda event: event["startMs"])
 
 def synthesize(events, duration_ms):
     total = max(1, int(SAMPLE_RATE * duration_ms / 1000))

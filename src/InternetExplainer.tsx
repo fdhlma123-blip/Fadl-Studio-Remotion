@@ -97,7 +97,8 @@ const SceneFrame: React.FC<{
   children: React.ReactNode;
   icon?: ConceptKind;
   iconLabel?: string;
-}> = ({ eyebrow, title, children, icon, iconLabel }) => {
+  visualAsset: string;
+}> = ({ eyebrow, title, children, icon, iconLabel, visualAsset }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const entrance = spring({ frame, fps, config: { damping: 18, stiffness: 90 } });
@@ -110,6 +111,7 @@ const SceneFrame: React.FC<{
     <AbsoluteFill style={{ backgroundColor: BG, overflow: "hidden", opacity }}>
       <GridBackdrop />
       <div
+        data-visual-asset={visualAsset}
         style={{
           position: "absolute",
           top: 112,
@@ -154,6 +156,35 @@ const SceneFrame: React.FC<{
   );
 };
 
+const SceneTransition: React.FC = () => {
+  const frame = useCurrentFrame();
+  const translateX = interpolate(frame, [0, 8, 15], [-115, 0, 115], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const opacity = interpolate(frame, [0, 3, 12, 15], [0, 0.82, 0.82, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden", zIndex: 20 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: "17.5%",
+          width: "65%",
+          opacity,
+          transform: `translateX(${translateX}%) skewX(-12deg)`,
+          background: `linear-gradient(100deg, transparent 0%, ${ACCENT} 42%, ${BLUE} 58%, transparent 100%)`,
+          filter: "blur(3px)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
 const DeviceScene: React.FC = () => {
   const frame = useCurrentFrame();
   const typedAddress = "https://example.com".slice(0, Math.floor(interpolate(frame, [0, 30], [0, 19], { extrapolateRight: "clamp" })));
@@ -165,7 +196,7 @@ const DeviceScene: React.FC = () => {
   const pulse = 0.5 + Math.sin(frame / 8) * 0.12;
 
   return (
-    <SceneFrame eyebrow="01 / البداية" title="تكتب العنوان ثم تضغط دخول" icon="device" iconLabel="جهازك">
+    <SceneFrame eyebrow="01 / البداية" title="تكتب العنوان ثم تضغط دخول" icon="device" iconLabel="جهازك" visualAsset="device-browser">
       <div style={{ position: "relative", width: 900, height: 980, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ width: 820, height: 700, borderRadius: 30, padding: 14, background: "#182A3A", border: "3px solid var(--theme-line, #55748B)", boxShadow: "0 30px 80px rgba(0,0,0,0.42)", display: "flex", flexDirection: "column" }}>
           <div style={{ height: 48, display: "flex", alignItems: "center", gap: 10, padding: "0 12px", background: "var(--theme-background, #07121F)", borderRadius: "18px 18px 0 0" }}>
@@ -206,7 +237,7 @@ const RouterScene: React.FC = () => {
   const downlink = interpolate((frame + 42) % 120, [0, 55, 120], [0, 1, 0], { extrapolateRight: "clamp" });
   const packetX = interpolate(frame % 120, [0, 120], [145, 700]);
   return (
-    <SceneFrame eyebrow="02 / الشبكة المنزلية" title="الراوتر يفتح الطريق إلى الشبكة" icon="router" iconLabel="الراوتر">
+    <SceneFrame eyebrow="02 / الشبكة المنزلية" title="الراوتر يفتح الطريق إلى الشبكة" icon="router" iconLabel="الراوتر" visualAsset="router-signal">
       <div style={{ width: 850, height: 850, position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {[0, 1, 2].map((i) => (
           <div key={i} style={{ position: "absolute", width: 410 + i * 150, height: 410 + i * 150, border: `2px solid rgba(99,230,190,${0.28 - i * 0.06})`, borderRadius: "50%", rotate: `${spin * (i % 2 ? -1 : 1)}deg` }} />
@@ -249,7 +280,7 @@ const DnsScene: React.FC = () => {
   const queryPulse = interpolate(frame % 90, [0, 45, 90], [0.25, 1, 0.25]);
   const resolved = interpolate(frame, [95, 125], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <SceneFrame eyebrow="03 / دليل العناوين" title="DNS يحوّل الاسم إلى عنوان" icon="dns" iconLabel="نظام DNS">
+    <SceneFrame eyebrow="03 / دليل العناوين" title="DNS يحوّل الاسم إلى عنوان" icon="dns" iconLabel="نظام DNS" visualAsset="dns-resolver">
       <div style={{ width: 850, display: "flex", flexDirection: "column", alignItems: "center", gap: 38 }}>
         <div style={{ width: 690, padding: 34, borderRadius: 28, background: PANEL, border: "1px solid var(--theme-line, #31516A)" }}>
           <ArabicText size={27} color={MUTED}>اسم يسهل علينا تذكّره</ArabicText>
@@ -286,7 +317,7 @@ const RouteScene: React.FC = () => {
   const routePoints = [[110,390],[270,220],[420,390],[580,170],[740,360]];
 
   return (
-    <SceneFrame eyebrow="04 / عبور البيانات" title="البيانات تقفز بين موجّهات كثيرة" icon="network" iconLabel="موجّهات الشبكة">
+    <SceneFrame eyebrow="04 / عبور البيانات" title="البيانات تقفز بين موجّهات كثيرة" icon="network" iconLabel="موجّهات الشبكة" visualAsset="packet-routing">
       <div style={{ width: 900, height: 850, display: "flex", flexDirection: "column", alignItems: "center" }}>
         <svg viewBox="0 0 850 780" width="850" height="780">
           {links.map(([a, b], i) => (
@@ -329,7 +360,7 @@ const ServerScene: React.FC = () => {
   const processing = interpolate(frame % 150, [0, 120, 150], [0.08, 1, 0.08]);
   const incoming = interpolate(frame % 150, [0, 55, 90], [0, 1, 0], { extrapolateRight: "clamp" });
   return (
-    <SceneFrame eyebrow="05 / الوصول إلى الخادم" title="الخادم يستقبل الطلب ويجهّز الصفحة" icon="server" iconLabel="الخادم">
+    <SceneFrame eyebrow="05 / الوصول إلى الخادم" title="الخادم يستقبل الطلب ويجهّز الصفحة" icon="server" iconLabel="الخادم" visualAsset="server-rack">
       <div style={{ width: 850, display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
         <div style={{ display: "flex", gap: 22 }}>
           {[0, 1, 2].map((rack) => (
@@ -376,7 +407,7 @@ const ReturnScene: React.FC = () => {
     { left: 0.33, top: 0.71, width: 0.67, height: 0.18, color: "var(--theme-line, #31516A)" },
   ];
   return (
-    <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك" icon="browser" iconLabel="المتصفح">
+    <SceneFrame eyebrow="06 / العودة إلى جهازك" title="تعود الأجزاء وتُركّب الصفحة أمامك" icon="browser" iconLabel="المتصفح" visualAsset="browser-assembly">
       <div style={{ width: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
         <div style={{ width: 700, height: 600, border: "8px solid var(--theme-line, #55748B)", borderRadius: 30, background: "var(--theme-background, #07121F)", padding: 20, overflow: "hidden", position: "relative" }}>
           <div style={{ height: 42, borderRadius: 10, background: PANEL, marginBottom: 18, display: "flex", alignItems: "center", padding: "0 14px", gap: 8 }}>
@@ -406,7 +437,7 @@ const SummaryScene: React.FC = () => {
     ["٥", "تظهر الصفحة", "المتصفح"],
   ];
   return (
-    <SceneFrame eyebrow="الخلاصة" title="رحلة كاملة… في أجزاء من الثانية" icon="browser" iconLabel="الصفحة النهائية">
+    <SceneFrame eyebrow="الخلاصة" title="رحلة كاملة… في أجزاء من الثانية" icon="browser" iconLabel="الصفحة النهائية" visualAsset="process-recap">
       <div style={{ width: 820, display: "flex", flexDirection: "column", gap: 17 }}>
         {steps.map(([number, label, tag], i) => {
           const reveal = spring({ frame: frame - i * 10, fps: 30, config: { damping: 16, stiffness: 110 } });
@@ -495,6 +526,16 @@ export const InternetExplainer: React.FC<{ themeId?: ThemeId }> = ({ themeId = "
       <Sequence from={timeline[6]} durationInFrames={sceneDuration(6)} name="07 - narration synced">
         <SummaryScene />
       </Sequence>
+      {timeline.slice(1).map((start, index) => (
+        <Sequence
+          key={`transition-${index}`}
+          from={Math.max(0, start - 8)}
+          durationInFrames={16}
+          name={`transition ${index + 1}`}
+        >
+          <SceneTransition />
+        </Sequence>
+      ))}
       <Captions />
     </AbsoluteFill>
   );
