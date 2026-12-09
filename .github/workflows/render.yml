@@ -50,6 +50,8 @@ jobs:
         run: node scripts/test-production-report.cjs
       - name: Test audio mix filter configuration
         run: node scripts/test-audio-mix-config.cjs
+      - name: Test final audio loudness validation
+        run: node scripts/test-validate-audio-loudness.cjs
       - name: Ensure browser
         run: npx remotion browser ensure
       - name: Generate Arabic TTS with word-level boundaries
@@ -92,6 +94,15 @@ jobs:
         run: node scripts/test-visual-assets.cjs
       - name: Validate explainer visual asset manifest
         run: node scripts/validate-visual-assets.cjs
+      - name: Render 540x960 internet explainer draft before master
+        run: |
+          mkdir -p out/draft
+          npx remotion render internet-explainer out/draft/internet-explainer-540x960.mp4 --scale=0.5 --muted
+          dimensions=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 out/draft/internet-explainer-540x960.mp4)
+          test "$dimensions" = "540x960"
+          for timestamp in 1 15 42 68; do
+            ffmpeg -y -ss "$timestamp" -i out/draft/internet-explainer-540x960.mp4 -frames:v 1 "out/draft/frame-$timestamp.png"
+          done
       - name: Render all scenes (no audio)
         run: |
           mkdir -p out
@@ -113,6 +124,8 @@ jobs:
           done
       - name: Validate final media and audio peaks
         run: node scripts/validate-media.cjs out/*.mp4
+      - name: Measure integrated loudness and true peak after AAC encoding
+        run: node scripts/validate-audio-loudness.cjs out/*.mp4
       - name: Generate landscape and square platform exports
         run: |
           mkdir -p out/platform
@@ -141,5 +154,6 @@ jobs:
             out/visual-qa/**
             out/production-qa/**
             out/qa/**
+            out/draft/**
             out/production-report.json
           retention-days: 30
