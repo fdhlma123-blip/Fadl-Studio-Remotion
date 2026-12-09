@@ -47,7 +47,7 @@ for (const profile of profiles) {
   const output = path.join(outputDir, `${base}-${profile.suffix}.mp4`);
   const filter = [
     "[0:v]split=2[background][foreground]",
-    `[background]scale=${profile.width}:${profile.height}:force_original_aspect_ratio=increase,crop=${profile.width}:${profile.height},boxblur=${profile.blur}:12,eq=brightness=-0.22:saturation=0.72[backgroundblur]`,
+    `[background]scale=${profile.width}:${profile.height}:force_original_aspect_ratio=increase,crop=${profile.width}:${profile.height},boxblur=${profile.blur}:2,eq=brightness=-0.22:saturation=0.72[backgroundblur]`,
     `[foreground]scale=${profile.foregroundWidth}:${profile.foregroundHeight}:force_original_aspect_ratio=decrease[foregroundfit]`,
     "[backgroundblur][foregroundfit]overlay=(W-w)/2:(H-h)/2,format=yuv420p[video]",
   ].join(";");
