@@ -29,6 +29,8 @@ jobs:
         run: node scripts/test-output-director.cjs
       - name: Test smart visual scene renderer
         run: node scripts/test-smart-visual-scene.cjs
+      - name: Test narration-synchronized visual cue matcher
+        run: node scripts/test-visual-cue-matcher.cjs
       - name: Test production QA fail-closed behavior
         run: node scripts/test-production-qa.cjs
       - name: Test Arabic subtitle parser
