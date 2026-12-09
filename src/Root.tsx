@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { HelloWorld } from "./HelloWorld";
 import { Ad } from "./Ad";
+import { ChannelPowerAd } from "./ChannelPowerAd";
 import { InternetExplainer } from "./InternetExplainer";
 import scenesData from "../scenes.json";
 import { selectTheme } from "./themes/presets.cjs";
@@ -25,6 +26,19 @@ export const RemotionRoot: React.FC = () => {
               defaultProps={{
                 themeId: selectTheme(`${scene.title} ${scene.subtitle} ${"narrationScript" in scene ? scene.narrationScript : ""}`),
               }}
+            />
+          );
+        }
+        if (sceneType === "channel-ad") {
+          return (
+            <Composition
+              key={scene.id}
+              id={scene.id}
+              component={ChannelPowerAd}
+              durationInFrames={scene.durationInSeconds * FPS}
+              fps={FPS}
+              width={1080}
+              height={1920}
             />
           );
         }
