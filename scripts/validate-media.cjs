@@ -36,7 +36,7 @@ for (const file of files) {
   }
   const probe = spawnSync("ffprobe", [
     "-v", "error", "-show_entries",
-    "format=duration:stream=codec_type,codec_name,width,height,sample_rate,channels",
+    "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels",
     "-of", "json", file,
   ], { encoding: "utf8" });
   if (probe.status !== 0) {
@@ -58,7 +58,7 @@ for (const file of files) {
   const duration = Number(metadata.format?.duration);
   const errors = [];
   if (!video || video.codec_name !== "h264") errors.push("missing H.264 video stream");
-  if (video && (video.width !== expectedWidth || video.height !== expectedHeight)) errors.push(`unexpected video dimensions (expected ${expectedWidth}x${expectedHeight})`);
+  if (video && (video.width !== expectedWidth || video.height !== expectedHeight)) errors.push(`unexpected video dimensions (expected ${expectedWidth}x${expectedHeight})`);\n  if (video && video.r_frame_rate !== "30/1") errors.push("video must be 30 fps");
   if (!audio || audio.codec_name !== "aac") errors.push("missing AAC audio stream");
   if (audio && (audio.sample_rate !== "48000" || audio.channels !== 2)) errors.push("audio must be 48 kHz stereo");
   if (!Number.isFinite(duration) || duration <= 0) errors.push("invalid media duration");
@@ -75,7 +75,7 @@ for (const file of files) {
     console.error(`FAIL ${file}: ${errors.join("; ")}`);
     failed = true;
   } else {
-    console.log(`PASS ${file}: H.264 1080x1920 + AAC 48 kHz stereo, ${duration.toFixed(2)}s, peak ${peakMatch[1]} dBFS`);
+    console.log(`PASS ${file}: H.264 ${expectedWidth}x${expectedHeight} 30 fps + AAC 48 kHz stereo, ${duration.toFixed(2)}s, peak ${peakMatch[1]} dBFS`);
   }
 }
 if (failed) process.exit(1);
