@@ -3,6 +3,7 @@ import { HelloWorld } from "./HelloWorld";
 import { Ad } from "./Ad";
 import { InternetExplainer } from "./InternetExplainer";
 import scenesData from "../scenes.json";
+import { selectTheme } from "./themes/presets.cjs";
 
 const FPS = 30;
 
@@ -21,7 +22,9 @@ export const RemotionRoot: React.FC = () => {
               fps={FPS}
               width={1080}
               height={1920}
-              defaultProps={{}}
+              defaultProps={{
+                themeId: selectTheme(`${scene.title} ${scene.subtitle} ${"narrationScript" in scene ? scene.narrationScript : ""}`),
+              }}
             />
           );
         }
