@@ -2,9 +2,12 @@
 const assert=require("node:assert/strict"),fs=require("node:fs");
 const root=fs.readFileSync("src/Root.tsx","utf8");
 const renderer=fs.readFileSync("src/SmartVisualScene.tsx","utf8");
+const director=fs.readFileSync("src/visual/output-director.cjs","utf8");
 assert.match(root,/component=\{SmartVisualScene\}/);
 assert.match(root,/selectOutputDirection\(/);
-for(const id of ["technical-diagram","scientific-editorial","cinematic-story","product-showcase","business-data"]) assert.ok(renderer.includes(id)||fs.readFileSync("src/visual/output-director.cjs","utf8").includes(id));
-for(const motif of ["TechnicalGraphic","ScienceGraphic","StoryGraphic","ProductGraphic","BusinessGraphic"]) assert.ok(renderer.includes(motif));
+for(const id of ["technical-diagram","scientific-editorial","cinematic-story","product-showcase","business-data"]) assert.ok(renderer.includes(id)||director.includes(id));
+for(const motif of ["TechnicalGraphic","ScienceGraphic","StoryGraphic","ProductGraphic","BusinessGraphic","SemanticAssetGraphic"]) assert.ok(renderer.includes(motif));
 assert.match(renderer,/<Captions\/>/);
-console.log("PASS smart visual renderer is wired for standard scenes and includes five original animated graphic systems");
+assert.match(renderer,/matchCaptionToVisual/);
+assert.match(renderer,/activeCaption/);
+console.log("PASS smart visual renderer is wired for standard scenes, five art directions, and caption-synchronized semantic illustrations");
