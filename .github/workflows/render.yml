@@ -64,6 +64,10 @@ jobs:
         run: node scripts/test-caption-word-timing.cjs
       - name: Validate explainer captions and timeline source
         run: node scripts/validate-captions.cjs public/captions/internet-explainer.json
+      - name: Test semantic visual asset selection
+        run: node scripts/test-visual-assets.cjs
+      - name: Validate explainer visual asset manifest
+        run: node scripts/validate-visual-assets.cjs
       - name: Render all scenes (no audio)
         run: |
           mkdir -p out
