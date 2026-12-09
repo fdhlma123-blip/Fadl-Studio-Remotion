@@ -6,8 +6,6 @@ const C = { ink:"#160D12", wine:"#4A1725", vermilion:"#F15A38", amber:"#F6B94A",
 const FONT = '"Noto Sans Arabic", "Cairo", Tahoma, sans-serif';
 const clamp = {extrapolateLeft:"clamp" as const, extrapolateRight:"clamp" as const};
 const rtl: React.CSSProperties = {fontFamily:FONT,direction:"rtl",textAlign:"center",fontWeight:900};
-const Word:React.FC<{children:React.ReactNode;size?:number;color?:string}> = ({children,size=62,color=C.pale}) => <div style={{...rtl,fontSize:size,color,lineHeight:1.35,textShadow:"0 5px 22px #0008"}}>{children}</div>;
-
 const Spark:React.FC = () => {
  const f=useCurrentFrame(),{fps}=useVideoConfig(),p=spring({frame:f,fps,config:{damping:11,stiffness:110}});
  return <div style={{position:"relative",width:680,height:690,display:"grid",placeItems:"center"}}>
@@ -78,7 +76,6 @@ const Beat:React.FC<{eyebrow:string;title:string;subtitle:string;children:React.
 };
 
 export const IdeaToFilmAd:React.FC = () => {
- const f=useCurrentFrame();
  return <AbsoluteFill style={{background:C.ink,overflow:"hidden",fontFamily:FONT}}>
   <div style={{position:"absolute",inset:0,opacity:.08,backgroundImage:"radial-gradient(#F4E7D4 1px,transparent 1px)",backgroundSize:"28px 28px"}}/>
   <div style={{position:"absolute",top:38,left:58,right:58,display:"flex",justifyContent:"space-between",color:"#D9BFA0",fontSize:19,fontWeight:900}}><span>FADL STUDIO</span><span>IDEA / TO FILM</span></div>
