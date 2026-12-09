@@ -1,6 +1,5 @@
 import { Composition } from "remotion";
-import { HelloWorld } from "./HelloWorld";
-import { Ad } from "./Ad";
+import { SmartVisualScene } from "./SmartVisualScene";
 import { ChannelPowerAd } from "./ChannelPowerAd";
 import { InternetExplainer } from "./InternetExplainer";
 import scenesData from "../scenes.json";
@@ -42,39 +41,24 @@ export const RemotionRoot: React.FC = () => {
             />
           );
         }
-        if (sceneType === "ad") {
-          return (
-            <Composition
-              key={scene.id}
-              id={scene.id}
-              component={Ad}
-              durationInFrames={scene.durationInSeconds * FPS}
-              fps={FPS}
-              width={1080}
-              height={1920}
-              defaultProps={{
-                title: scene.title,
-                color: scene.color,
-                bgFrom: scene.bgFrom,
-                bgTo: scene.bgTo,
-              }}
-            />
-          );
-        }
+        const direction = selectOutputDirection(
+          `${scene.title} ${scene.subtitle}`,
+          "script" in scene ? scene.script : "narrationScript" in scene ? scene.narrationScript : "",
+        );
         return (
           <Composition
             key={scene.id}
             id={scene.id}
-            component={HelloWorld}
+            component={SmartVisualScene}
             durationInFrames={scene.durationInSeconds * FPS}
             fps={FPS}
             width={1080}
             height={1920}
             defaultProps={{
-              titleText: scene.title,
-              titleColor: scene.color,
-              bgFrom: scene.bgFrom,
-              bgTo: scene.bgTo,
+              title: scene.title,
+              subtitle: scene.subtitle,
+              accent: scene.color,
+              ...direction,
             }}
           />
         );
