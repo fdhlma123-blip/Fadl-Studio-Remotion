@@ -58,7 +58,8 @@ for (const file of files) {
   const duration = Number(metadata.format?.duration);
   const errors = [];
   if (!video || video.codec_name !== "h264") errors.push("missing H.264 video stream");
-  if (video && (video.width !== expectedWidth || video.height !== expectedHeight)) errors.push(`unexpected video dimensions (expected ${expectedWidth}x${expectedHeight})`);\n  if (video && video.r_frame_rate !== "30/1") errors.push("video must be 30 fps");
+  if (video && (video.width !== expectedWidth || video.height !== expectedHeight)) errors.push(`unexpected video dimensions (expected ${expectedWidth}x${expectedHeight})`);
+  if (video && video.r_frame_rate !== "30/1") errors.push("video must be 30 fps");
   if (!audio || audio.codec_name !== "aac") errors.push("missing AAC audio stream");
   if (audio && (audio.sample_rate !== "48000" || audio.channels !== 2)) errors.push("audio must be 48 kHz stereo");
   if (!Number.isFinite(duration) || duration <= 0) errors.push("invalid media duration");
