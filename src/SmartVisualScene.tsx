@@ -1,8 +1,9 @@
-import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import React, { useEffect, useState } from "react";
+import { AbsoluteFill, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Captions } from "./Captions";
 import { getTheme } from "./themes/presets.cjs";
 import type { ThemeId } from "./themes/presets.cjs";
+import { matchCaptionToVisual } from "./visual/visual-cue-matcher.cjs";
 
 type Props = {
   title: string; subtitle: string; themeId: ThemeId; directionId: string;
@@ -41,8 +42,23 @@ const BusinessGraphic: React.FC<{frame:number;accent:string;line:string}> = ({fr
  <circle cx="880" cy="250" r="22" fill={accent}/>
  </svg>;
 
+type CaptionCue = { text:string; startMs:number; endMs:number };
+const SemanticAssetGraphic: React.FC<{assetId:string;frame:number;accent:string;line:string}> = ({assetId,frame,accent,line}) => {
+ const pulse=1+Math.sin(frame/9)*.045;
+ const common={stroke:accent,strokeWidth:12,fill:"none" as const,strokeLinecap:"round" as const,strokeLinejoin:"round" as const};
+ if(assetId==="server-rack") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform={`translate(300 130) scale(${pulse})`}>{[0,1,2].map(i=><g key={i}><rect x={i*170} y="0" width="140" height="650" rx="24" fill="#102235" stroke={accent} strokeWidth="8"/>{[0,1,2,3].map(j=><g key={j}><rect x={i*170+20} y={35+j*145} width="100" height="105" rx="12" fill="#18364c" stroke={line} strokeWidth="4"/><circle cx={i*170+43} cy={63+j*145} r="8" fill={accent}/><path d={`M${i*170+65} ${63+j*145} h35`} stroke={accent} strokeWidth="6"/></g>)}</g>)}</g></svg>;
+ if(assetId==="router-signal") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform="translate(540 560)"><path d="M-260 0 Q0 -310 260 0 M-180 0 Q0 -210 180 0 M-95 0 Q0 -110 95 0" {...common} opacity=".7"/><rect x="-250" y="0" width="500" height="170" rx="45" fill="#102235" stroke={accent} strokeWidth="10"/><circle cx="-145" cy="85" r="18" fill={accent}/><circle cx="-80" cy="85" r="18" fill={accent} opacity=".7"/><path d="M-100 0 L-145 -260 M100 0 L145 -260" {...common}/><circle cx="0" cy="85" r="13" fill={accent}/></g></svg>;
+ if(assetId==="satellite-orbit") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform="translate(540 490)"><ellipse rx="390" ry="210" transform="rotate(-25)" {...common} strokeDasharray="18 20"/><g transform={`rotate(${frame*1.3})`}><rect x="-70" y="-70" width="140" height="140" rx="24" fill="#102235" stroke={accent} strokeWidth="10"/><rect x="-300" y="-48" width="190" height="96" rx="12" fill="#18364c" stroke={accent} strokeWidth="8"/><rect x="110" y="-48" width="190" height="96" rx="12" fill="#18364c" stroke={accent} strokeWidth="8"/><path d="M-70 0 H-110 M70 0 H110" {...common}/></g><circle cx="0" cy="0" r="20" fill={accent}/></g></svg>;
+ if(assetId==="brain-sleep"||assetId==="ai-neural-network") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform="translate(540 490) scale(${pulse})"><path d="M0 -240 C-190 -340 -300 -150 -220 -30 C-310 100 -160 250 0 190 C160 250 310 100 220 -30 C300 -150 190 -340 0 -240Z" fill="#102235" stroke={accent} strokeWidth="12"/>{Array.from({length:12},(_,i)=>{const x=Math.cos(i*Math.PI/6)*150,y=Math.sin(i*Math.PI/6)*150;return <g key={i}><path d={`M0 0 L${x} ${y}`} stroke={line} strokeWidth="8"/><circle cx={x} cy={y} r="18" fill={accent}/></g>})}<path d="M0 -235 V195" {...common}/></g></svg>;
+ if(assetId==="android-interface"||assetId==="device-browser") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform={`translate(370 100) scale(${pulse})`}><rect width="340" height="760" rx="55" fill="#102235" stroke={accent} strokeWidth="12"/><rect x="24" y="70" width="292" height="620" rx="28" fill="#18364c"/>{[0,1,2,3].map(i=><rect key={i} x="58" y={140+i*125} width="224" height="78" rx="14" fill={accent} opacity={.2+i*.12}/>)}<circle cx="170" cy="725" r="10" fill={accent}/></g></svg>;
+ if(assetId==="database-storage") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform={`translate(540 230) scale(${pulse})`}>{[0,1,2,3].map(i=><g key={i}><path d={`M-220 ${i*145} v100 c0 80 440 80 440 0 v-100`} fill="#102235" stroke={accent} strokeWidth="10"/><ellipse cy={i*145} rx="220" ry="58" fill="#18364c" stroke={accent} strokeWidth="10"/></g>)}</g></svg>;
+ if(assetId==="battery-energy") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform={`translate(540 490) scale(${pulse})`}><rect x="-300" y="-170" width="600" height="340" rx="50" fill="#102235" stroke={accent} strokeWidth="12"/><rect x="300" y="-70" width="48" height="140" rx="12" fill={accent}/><rect x="-250" y="-120" width="390" height="240" rx="24" fill={accent} opacity=".65"/><path d="M20 -100 L-65 20 H20 L-35 120 L120 -25 H40 L95 -100Z" fill="#102235"/></g></svg>;
+ if(assetId==="atom-science") return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform="translate(540 490)"><ellipse rx="330" ry="140" {...common} transform="rotate(30)"/><ellipse rx="330" ry="140" {...common} transform="rotate(90)"/><ellipse rx="330" ry="140" {...common} transform="rotate(150)"/><circle r="48" fill={accent}/>{[0,1,2].map(i=><circle key={i} cx={Math.cos(frame/18+i*2.1)*330} cy={Math.sin(frame/18+i*2.1)*140} r="24" fill={accent}/>)}</g></svg>;
+ return <svg viewBox="0 0 1080 1000" width="100%" height="100%"><g transform={`translate(540 490) scale(${pulse})`}>{Array.from({length:8},(_,i)=>{const x=Math.cos(i*Math.PI/4)*300,y=Math.sin(i*Math.PI/4)*230;return <g key={i}><path d={`M0 0 L${x} ${y}`} stroke={line} strokeWidth="9"/><circle cx={x} cy={y} r="35" fill="#102235" stroke={accent} strokeWidth="8"/></g>})}<circle r="70" fill={accent}/></g></svg>;
+};
+
 export const SmartVisualScene: React.FC<Props> = ({title,subtitle,themeId,directionId,layout,motion,graphic,visualAssets,accent}) => {
- const frame=useCurrentFrame(),{fps,durationInFrames}=useVideoConfig(),theme=getTheme(themeId);
+ const frame=useCurrentFrame(),{fps,durationInFrames,id}=useVideoConfig(),theme=getTheme(themeId);\n const [captions,setCaptions]=useState<CaptionCue[]>([]);\n const [captionHandle]=useState(()=>delayRender(`visual-cues-${id}`));\n useEffect(()=>{fetch(staticFile(`captions/${id}.json`)).then(r=>r.json()).then(data=>{setCaptions(Array.isArray(data)?data:[]);continueRender(captionHandle);}).catch(()=>continueRender(captionHandle));},[captionHandle,id]);\n const currentMs=(frame/fps)*1000;\n const activeCaption=captions.find(c=>currentMs>=c.startMs&&currentMs<c.endMs);\n const visualCue=activeCaption?matchCaptionToVisual(activeCaption.text):null;
  const enter=spring({frame,fps,config:{damping:18,stiffness:90}});
  const opacity=interpolate(frame,[0,12,durationInFrames-14,durationInFrames-1],[0,1,1,0],clamp);
  const y=interpolate(enter,[0,1],[90,0]);
@@ -54,7 +70,7 @@ export const SmartVisualScene: React.FC<Props> = ({title,subtitle,themeId,direct
   <div style={{position:"absolute",inset:0,opacity:.24,backgroundImage:`linear-gradient(${theme.grid} 1px,transparent 1px),linear-gradient(90deg,${theme.grid} 1px,transparent 1px)`,backgroundSize:"64px 64px"}}/>
   <div style={{position:"absolute",width:900,height:900,borderRadius:"50%",border:`1px solid ${theme.line}`,left:"50%",top:"42%",transform:`translate(-50%,-50%) rotate(${frame*.12}deg)`,opacity:.32}}/>
   <div style={{position:"absolute",left:30,right:30,top:210,height:780,transform:`translateY(${Math.sin(frame/28)*9}px) scale(${scale})`,opacity:.95}}>
-   <Graphic frame={frame} accent={a} line={theme.line}/>
+   {visualCue ? <SemanticAssetGraphic assetId={visualCue.id} frame={frame-Math.round((activeCaption?.startMs||0)*fps/1000)} accent={a} line={theme.line}/> : <Graphic frame={frame} accent={a} line={theme.line}/>}
   </div>
   <AbsoluteFill style={{justifyContent:"flex-start",alignItems:"center",padding:"190px 70px 0",transform:`translateY(${y}px)`}}>
    <div style={{fontSize:25,fontWeight:700,color:a,letterSpacing:3,textTransform:"uppercase",marginBottom:35}}>{directionId.replace(/-/g," ").toUpperCase()}</div>
@@ -62,7 +78,7 @@ export const SmartVisualScene: React.FC<Props> = ({title,subtitle,themeId,direct
    <div style={{marginTop:30,fontSize:42,lineHeight:1.5,color:theme.muted,textAlign:"center",maxWidth:900}}>{subtitle}</div>
   </AbsoluteFill>
   <div style={{position:"absolute",bottom:145,left:65,right:65,display:"flex",justifyContent:"space-between",alignItems:"center",color:theme.muted,fontSize:22}}>
-   <span>{visualAssets.slice(0,3).join("  •  ")}</span><span>{String(Math.max(1,Math.ceil((durationInFrames-frame)/fps))).padStart(2,"0")}s</span>
+   <span>{visualCue ? visualCue.id : visualAssets.slice(0,2).join("  •  ")}</span><span>{String(Math.max(1,Math.ceil((durationInFrames-frame)/fps))).padStart(2,"0")}s</span>
   </div>
   <div style={{position:"absolute",bottom:100,left:70,right:70,height:4,background:theme.line}}><div style={{height:4,width:`${(frame/durationInFrames)*100}%`,background:a}}/></div>
   <Captions/>
