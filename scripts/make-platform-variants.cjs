@@ -22,7 +22,7 @@ const profiles = [
 const probe = (file) => {
   const result = spawnSync("ffprobe", [
     "-v", "error", "-show_entries",
-    "format=duration:stream=codec_type,codec_name,width,height,sample_rate,channels",
+    "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels",
     "-of", "json", file,
   ], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(`ffprobe failed for ${file}`);
@@ -63,7 +63,7 @@ for (const profile of profiles) {
   const metadata = probe(output);
   const video = metadata.streams?.find((stream) => stream.codec_type === "video");
   const audio = metadata.streams?.find((stream) => stream.codec_type === "audio");
-  if (!video || video.width !== profile.width || video.height !== profile.height) {
+  if (!video || video.codec_name !== "h264" || video.width !== profile.width || video.height !== profile.height || video.r_frame_rate !== "30/1") {
     throw new Error(`Unexpected dimensions for ${output}`);
   }
   if (!audio || audio.codec_name !== "aac" || audio.sample_rate !== "48000" || audio.channels !== 2) {
