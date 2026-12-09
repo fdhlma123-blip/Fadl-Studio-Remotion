@@ -1,37 +1,44 @@
 [
   {
-    "text": "الخادم يستقبل الطلب والراوتر يمرر البيانات",
+    "text": "الخادم يستقبل الطلب",
     "startMs": 0,
-    "endMs": 3000,
+    "endMs": 1500,
     "words": [
       {
         "word": "الخادم",
         "startMs": 0,
-        "endMs": 700
+        "endMs": 650
       },
       {
         "word": "يستقبل",
-        "startMs": 700,
-        "endMs": 1300
+        "startMs": 650,
+        "endMs": 1100
       },
       {
         "word": "الطلب",
-        "startMs": 1300,
-        "endMs": 1750
-      },
+        "startMs": 1100,
+        "endMs": 1500
+      }
+    ]
+  },
+  {
+    "text": "الراوتر يمرر البيانات",
+    "startMs": 1500,
+    "endMs": 3000,
+    "words": [
       {
-        "word": "والراوتر",
-        "startMs": 1750,
-        "endMs": 2400
+        "word": "الراوتر",
+        "startMs": 1500,
+        "endMs": 2100
       },
       {
         "word": "يمرر",
-        "startMs": 2400,
-        "endMs": 2700
+        "startMs": 2100,
+        "endMs": 2500
       },
       {
         "word": "البيانات",
-        "startMs": 2700,
+        "startMs": 2500,
         "endMs": 3000
       }
     ]
