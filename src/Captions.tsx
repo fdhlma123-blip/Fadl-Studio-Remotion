@@ -8,8 +8,8 @@ import {
 } from "remotion";
 import { getWordTiming } from "../scripts/caption-word-timing.cjs";
 
-type WordCue = { word: string; startMs: number; endMs: number };\ntype Caption = { text: string; startMs: number; endMs: number; words?: WordCue[] };
-
+type WordCue = { word: string; startMs: number; endMs: number };
+type Caption = { text: string; startMs: number; endMs: number; words?: WordCue[] };
 export const Captions: React.FC = () => {
   const { id, fps } = useVideoConfig();
   const [captions, setCaptions] = useState<Caption[]>([]);
