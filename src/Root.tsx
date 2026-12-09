@@ -63,6 +63,20 @@ export const RemotionRoot: React.FC = () => {
           />
         );
       })}
+      <Composition
+        id="visual-cue-smoke-test"
+        component={SmartVisualScene}
+        durationInFrames={90}
+        fps={FPS}
+        width={1080}
+        height={1920}
+        defaultProps={{
+          title: "الخادم يستقبل الطلب",
+          subtitle: "اختبار ظهور الرسم التوضيحي مع توقيت الكلام",
+          accent: "#63E6BE",
+          ...selectOutputDirection("الخادم والراوتر في شبكة الإنترنت", "الخادم يستقبل الطلب والراوتر يمرر البيانات"),
+        }}
+      />
     </>
   );
 };
