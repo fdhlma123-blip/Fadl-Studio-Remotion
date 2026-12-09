@@ -58,7 +58,13 @@ const SemanticAssetGraphic: React.FC<{assetId:string;frame:number;accent:string;
 };
 
 export const SmartVisualScene: React.FC<Props> = ({title,subtitle,themeId,directionId,layout,motion,graphic,visualAssets,accent}) => {
- const frame=useCurrentFrame(),{fps,durationInFrames,id}=useVideoConfig(),theme=getTheme(themeId);\n const [captions,setCaptions]=useState<CaptionCue[]>([]);\n const [captionHandle]=useState(()=>delayRender(`visual-cues-${id}`));\n useEffect(()=>{fetch(staticFile(`captions/${id}.json`)).then(r=>r.json()).then(data=>{setCaptions(Array.isArray(data)?data:[]);continueRender(captionHandle);}).catch(()=>continueRender(captionHandle));},[captionHandle,id]);\n const currentMs=(frame/fps)*1000;\n const activeCaption=captions.find(c=>currentMs>=c.startMs&&currentMs<c.endMs);\n const visualCue=activeCaption?matchCaptionToVisual(activeCaption.text):null;
+ const frame=useCurrentFrame(),{fps,durationInFrames,id}=useVideoConfig(),theme=getTheme(themeId);
+ const [captions,setCaptions]=useState<CaptionCue[]>([]);
+ const [captionHandle]=useState(()=>delayRender(`visual-cues-${id}`));
+ useEffect(()=>{fetch(staticFile(`captions/${id}.json`)).then(r=>r.json()).then(data=>{setCaptions(Array.isArray(data)?data:[]);continueRender(captionHandle);}).catch(()=>continueRender(captionHandle));},[captionHandle,id]);
+ const currentMs=(frame/fps)*1000;
+ const activeCaption=captions.find(c=>currentMs>=c.startMs&&currentMs<c.endMs);
+ const visualCue=activeCaption?matchCaptionToVisual(activeCaption.text):null;
  const enter=spring({frame,fps,config:{damping:18,stiffness:90}});
  const opacity=interpolate(frame,[0,12,durationInFrames-14,durationInFrames-1],[0,1,1,0],clamp);
  const y=interpolate(enter,[0,1],[90,0]);
