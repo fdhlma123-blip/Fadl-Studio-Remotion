@@ -12,7 +12,7 @@ const VISUAL_ASSETS = Object.freeze([
   { id: "brain-sleep", terms: ["الدماغ", "المخ", "النوم", "brain", "sleep"], icon: "brain", motion: "neural-pulse-and-sleep-cycle", assetType: "original-svg-and-shapes" },
   { id: "memory-chip", terms: ["ذاكرة ram", "ذاكرة الوصول العشوائي", "رام", "ram", "memory"], icon: "cpu", motion: "memory-cell-fill-and-data-flow", assetType: "original-svg-and-shapes" },
   { id: "android-interface", terms: ["أندرويد", "اندرويد", "android", "تطبيق أندرويد"], icon: "smartphone", motion: "screen-tap-and-ui-transition", assetType: "original-svg-and-ui" },
-  { id: "ai-neural-network", terms: ["ذكاء اصطناعي", "تعلم آلي", "شبكة عصبية", "artificial intelligence", "machine learning"], icon: "brain-circuit", motion: "node-propagation-and-network-pulse", assetType: "original-svg-and-shapes" },
+  { id: "ai-neural-network", terms: ["ذكاء اصطناعي", "الذكاء الاصطناعي", "تعلم آلي", "التعلم الآلي", "شبكة عصبية", "الشبكات العصبية", "artificial intelligence", "machine learning"], icon: "brain-circuit", motion: "node-propagation-and-network-pulse", assetType: "original-svg-and-shapes" },
   { id: "database-storage", terms: ["قاعدة بيانات", "تخزين", "ssd", "قرص صلب", "database", "storage"], icon: "database", motion: "stacked-records-and-storage-fill", assetType: "original-svg-and-shapes" },
   { id: "cloud-computing", terms: ["الحوسبة السحابية", "السحابة", "cloud computing", "cloud"], icon: "cloud", motion: "cloud-nodes-and-synchronized-data", assetType: "original-svg-and-shapes" },
   { id: "security-shield", terms: ["تشفير", "حماية", "كلمة مرور", "قفل", "encryption", "security"], icon: "shield", motion: "shield-draw-and-lock-pulse", assetType: "original-svg-and-shapes" },
