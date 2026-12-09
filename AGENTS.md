@@ -30,14 +30,16 @@ This repository is a cloud-rendered Arabic motion-graphics studio. Work in GitHu
 
 Run the full CI pipeline. A production change is not complete until all of these pass:
 
-1. Project manifest validation (unique scene IDs, Arabic narration, supported Edge TTS voice, valid duration, and scene visual manifest).\n2. TypeScript and script tests.
+1. Project manifest validation (unique scene IDs, Arabic narration, supported Edge TTS voice, valid duration, and scene visual manifest).
+2. TypeScript and script tests.
 3. Arabic subtitle parsing and diacritic-removal tests.
 4. Narration timeline and word-boundary tests.
 5. Semantic visual-asset coverage validation.
 6. Full cloud render and audio/SFX mix.
 7. H.264/AAC, dimensions, duration, sample-rate, and audio-peak validation.
 8. Representative-frame visual QA and final recap-frame check.
-9. Platform export validation for 9:16, 16:9, and 1:1 deliverables.\n10. A comprehensive production report covering every scene and output ratio, plus visual QA and SFX provenance.
+9. Platform export validation for 9:16, 16:9, and 1:1 deliverables.
+10. A comprehensive production report covering every scene and output ratio, plus visual QA and SFX provenance.
 
 Do not merge a pull request while any required check is pending or failing. Inspect generated artifacts with FFprobe and representative frames before claiming success. Distinguish automated technical QA from a human review of every frame and the full audio.
 
