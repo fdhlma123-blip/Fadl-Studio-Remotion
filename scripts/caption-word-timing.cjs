@@ -1,19 +1,43 @@
 "use strict";
 
-/**
- * Estimated karaoke timing for phrase-level SRT cues.
- * This is a visual pacing estimate, not forced alignment to individual audio words.
- * Replace with true word timestamps when a word-alignment provider is configured.
- */
-const splitCaptionWords = (text) => String(text || "").trim().split(/\s+/u).filter(Boolean);
+const { splitCaptionWords } = require("./caption-word-timing.cjs");
 
-const getWordTiming = (text, startMs, endMs) => {
+const stripArabicDiacritics = (text) =>
+  String(text || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "").replace(/\u0640/g, "");
+
+const normalize = (text) => stripArabicDiacritics(text).replace(/[،؛.!؟,:;()[\]{}«»"'"]/gu, "").trim();
+
+const getWordTiming = (text, startMs, endMs, exactWords) => {
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || startMs < 0 || endMs <= startMs) {
     throw new Error("Caption cue has invalid timing");
   }
   const words = splitCaptionWords(text);
   if (words.length === 0) return [];
-  const weights = words.map((word) => Math.max(1, [...word.replace(/[،؛.!؟,:;()[\]{}«»"']/gu, "")].length));
+
+  if (Array.isArray(exactWords) && exactWords.length) {
+    const selected = exactWords.filter((item) =>
+      item && Number.isFinite(item.startMs) && Number.isFinite(item.endMs) &&
+      item.endMs > startMs && item.startMs < endMs &&
+      words.some((word) => normalize(word) === normalize(item.word))
+    );
+    const exact = [];
+    let searchFrom = 0;
+    for (const item of selected) {
+      const word = words.slice(searchFrom).findIndex((candidate) => normalize(candidate) === normalize(item.word));
+      if (word < 0) continue;
+      const index = searchFrom + word;
+      exact.push({
+        word: words[index],
+        startMs: Math.max(startMs, item.startMs),
+        endMs: Math.min(endMs, item.endMs),
+      });
+      searchFrom = index + 1;
+    }
+    if (exact.length === words.length) return exact;
+  }
+
+  // Fallback for imported SRT files without provider word-boundary metadata.
+  const weights = words.map((word) => Math.max(1, [...normalize(word)].length));
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
   const duration = endMs - startMs;
   let elapsedWeight = 0;
