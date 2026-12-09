@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const source = fs.readFileSync("scripts/mix-audio.cjs", "utf8");
-const match = source.match(/lowpass=f=(\\d+)/);
+const match = source.match(/lowpass=f=(\d+)/);
 assert.ok(match, "voice chain must include a low-pass filter");
 assert.ok(Number(match[1]) <= 10000, "low-pass must stay safely below the 24 kHz source Nyquist frequency");
 assert.ok(source.includes("sidechaincompress="), "music must duck under narration");
