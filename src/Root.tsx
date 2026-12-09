@@ -2,6 +2,7 @@ import { Composition } from "remotion";
 import { SmartVisualScene } from "./SmartVisualScene";
 import { ChannelPowerAd } from "./ChannelPowerAd";
 import { StudioProductAd } from "./StudioProductAd";
+import { IdeaToFilmAd } from "./IdeaToFilmAd";
 import { InternetExplainer } from "./InternetExplainer";
 import scenesData from "../scenes.json";
 import { selectOutputDirection } from "./visual/output-director.cjs";
@@ -27,6 +28,12 @@ export const RemotionRoot: React.FC = () => {
                 ...selectOutputDirection(`${scene.title} ${scene.subtitle}`, "narrationScript" in scene ? scene.narrationScript : ""),
               }}
             />
+          );
+        }
+        if (sceneType === "idea-to-film-ad") {
+          return (
+            <Composition key={scene.id} id={scene.id} component={IdeaToFilmAd}
+              durationInFrames={scene.durationInSeconds * FPS} fps={FPS} width={1080} height={1920} />
           );
         }
         if (sceneType === "studio-ad") {

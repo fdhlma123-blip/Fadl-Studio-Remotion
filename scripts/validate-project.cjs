@@ -36,7 +36,7 @@ const validateProject = (project) => {
     } else if (!/[\u0600-\u06FF]/.test(narration)) {
       errors.push(`${label}: narration must contain Arabic text`);
     }
-    if (scene.type && !["ad", "explainer", "channel-ad", "studio-ad"].includes(scene.type)) {
+    if (scene.type && !["ad", "explainer", "channel-ad", "studio-ad", "idea-to-film-ad"].includes(scene.type)) {
       errors.push(`${label}: unsupported scene type ${scene.type}`);
     }
     if (scene.type === "explainer") {
