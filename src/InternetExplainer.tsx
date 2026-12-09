@@ -13,15 +13,16 @@ import {
 import { useEffect, useState } from "react";
 import { Captions } from "./Captions";
 import { buildSceneTimeline, type CaptionCue } from "../scripts/narrative-timeline.cjs";
+import { getTheme, type ThemeId } from "./themes/presets.cjs";
 
-const BG = "#07121F";
-const PANEL = "#102235";
-const PANEL_ALT = "#132B40";
-const INK = "#F4F7FA";
-const MUTED = "#A8BAC8";
-const ACCENT = "#63E6BE";
-const BLUE = "#72B7FF";
-const LINE = "#31516A";
+const BG = "var(--theme-background, #07121F)";
+const PANEL = "var(--theme-panel, #102235)";
+const PANEL_ALT = "var(--theme-panel-alt, #132B40)";
+const INK = "var(--theme-ink, #F4F7FA)";
+const MUTED = "var(--theme-muted, #A8BAC8)";
+const ACCENT = "var(--theme-accent, #63E6BE)";
+const BLUE = "var(--theme-blue, #72B7FF)";
+const LINE = "var(--theme-line, #31516A)";
 
 type ConceptKind = "device" | "router" | "dns" | "network" | "server" | "browser";
 
@@ -84,7 +85,7 @@ const GridBackdrop: React.FC = () => (
     style={{
       backgroundColor: BG,
       backgroundImage:
-        "linear-gradient(rgba(75,112,140,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(75,112,140,0.08) 1px, transparent 1px)",
+        "linear-gradient(var(--theme-grid, rgba(75,112,140,0.08)) 1px, transparent 1px), linear-gradient(90deg, var(--theme-grid, rgba(75,112,140,0.08)) 1px, transparent 1px)",
       backgroundSize: "72px 72px",
     }}
   />
@@ -408,7 +409,7 @@ const SummaryScene: React.FC = () => {
     <SceneFrame eyebrow="الخلاصة" title="رحلة كاملة… في أجزاء من الثانية" icon="browser" iconLabel="الصفحة النهائية">
       <div style={{ width: 820, display: "flex", flexDirection: "column", gap: 17 }}>
         {steps.map(([number, label, tag], i) => {
-          const reveal = spring({ frame: frame - i * 18, fps: 30, config: { damping: 16, stiffness: 110 } });
+          const reveal = spring({ frame: frame - i * 10, fps: 30, config: { damping: 16, stiffness: 110 } });
           return (
             <div key={number} style={{ opacity: reveal, translate: `0px ${(1 - reveal) * 25}px`, display: "flex", alignItems: "center", gap: 20, padding: "20px 24px", borderRadius: 20, background: PANEL, border: "1px solid #31516A" }}>
               <div style={{ width: 62, height: 62, borderRadius: 18, background: ACCENT, display: "flex", alignItems: "center", justifyContent: "center", color: BG, fontSize: 32, fontWeight: 900, boxShadow: `0 0 ${reveal * 24}px rgba(99,230,190,0.35)` }}>{number}</div>
@@ -429,8 +430,20 @@ const SummaryScene: React.FC = () => {
   );
 };
 
-export const InternetExplainer: React.FC = () => {
+export const InternetExplainer: React.FC<{ themeId?: ThemeId }> = ({ themeId = "midnight-circuit" }) => {
   const { fps } = useVideoConfig();
+  const theme = getTheme(themeId);
+  const themeStyle = {
+    "--theme-background": theme.background,
+    "--theme-panel": theme.panel,
+    "--theme-panel-alt": theme.panelAlt,
+    "--theme-ink": theme.ink,
+    "--theme-muted": theme.muted,
+    "--theme-accent": theme.accent,
+    "--theme-blue": theme.blue,
+    "--theme-line": theme.line,
+    "--theme-grid": theme.grid,
+  } as React.CSSProperties;
   const [cues, setCues] = useState<CaptionCue[]>([]);
   const [handle] = useState(() => delayRender("load narration-synced scene timeline"));
   useEffect(() => {
@@ -447,7 +460,7 @@ export const InternetExplainer: React.FC = () => {
     { id: "network", terms: ["حزم صغيرة", "حزمًا صغيرة", "حزم"], fallbackFrame: 720 },
     { id: "server", terms: ["يستضيف الموقع", "تصل إلى الخادم", "الخادم"], fallbackFrame: 1110 },
     { id: "return", terms: ["تعود إلى جهازك", "يرسل النتيجة"], fallbackFrame: 1440 },
-    { id: "summary", terms: ["كل ذلك يحدث", "هكذا يعمل الإنترنت"], fallbackFrame: 1860 },
+    { id: "summary", terms: ["يعيد المتصفح ترتيب الأجزاء", "يجمعها", "يرسم الصفحة", "كل ذلك يحدث", "هكذا يعمل الإنترنت"], fallbackFrame: 1860 },
   ];
   const resolvedTimeline = buildSceneTimeline({
     cues,
@@ -460,7 +473,7 @@ export const InternetExplainer: React.FC = () => {
   const sceneDuration = (index: number) => resolvedTimeline.durations[index];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: BG }}>
+    <AbsoluteFill style={{ backgroundColor: BG, ...themeStyle }}>
       <Sequence from={timeline[0]} durationInFrames={sceneDuration(0)} name="01 - narration synced">
         <DeviceScene />
       </Sequence>
