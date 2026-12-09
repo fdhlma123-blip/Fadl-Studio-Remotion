@@ -32,8 +32,8 @@ jobs:
         run: |
           python3 -m pip install --quiet edge-tts
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            script=$(jq -r ".scenes[] | select(.id==\\\"$id\\\") | (.narrationScript // .script // .subtitle)" scenes.json)
-            voice=$(jq -r ".scenes[] | select(.id==\\\"$id\\\") | .voice" scenes.json)
+            script=$(jq -r --arg id "$id" '.scenes[] | select(.id==$id) | (.narrationScript // .script // .subtitle)' scenes.json)
+            voice=$(jq -r --arg id "$id" '.scenes[] | select(.id==$id) | .voice' scenes.json)
             python3 scripts/generate-tts-word-timings.py --voice "$voice" --text "$script" --audio "audio/$id.mp3" --srt "audio/$id.srt" --words "audio/$id.words.json"
           done
       - name: Generate ambient music
