@@ -6,6 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { getWordTiming } from "../scripts/caption-word-timing.cjs";
 
 type Caption = { text: string; startMs: number; endMs: number };
 
@@ -30,8 +31,12 @@ export const Captions: React.FC = () => {
   }, [handle, id]);
 
   const current = captions.find((c) => currentMs >= c.startMs && currentMs < c.endMs);
-
   if (!current) return null;
+
+  // SRT provides phrase-level timestamps. Word emphasis uses proportional estimated
+  // pacing until true forced-alignment word timestamps are available.
+  const wordTimings = getWordTiming(current.text, current.startMs, current.endMs);
+  const activeWord = wordTimings.findIndex((word) => currentMs >= word.startMs && currentMs < word.endMs);
 
   return (
     <div
@@ -56,7 +61,20 @@ export const Captions: React.FC = () => {
         WebkitBackdropFilter: "blur(5px)",
       }}
     >
-      {current.text}
+      {wordTimings.map(({ word }, index) => (
+        <span
+          key={`${current.startMs}-${index}`}
+          style={{
+            color: index === activeWord ? "#63E6BE" : "#FFFFFF",
+            opacity: index === activeWord ? 1 : 0.82,
+            textShadow: index === activeWord
+              ? "0 0 18px rgba(99,230,190,0.55), 0 3px 12px rgba(0,0,0,0.9)"
+              : "none",
+          }}
+        >
+          {word}{index < wordTimings.length - 1 ? " " : ""}
+        </span>
+      ))}
     </div>
   );
 };

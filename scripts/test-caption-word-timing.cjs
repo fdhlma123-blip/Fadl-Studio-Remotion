@@ -1,0 +1,12 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { splitCaptionWords, getWordTiming } = require("./caption-word-timing.cjs");
+assert.deepEqual(splitCaptionWords("كيف يعمل الإنترنت؟"), ["كيف", "يعمل", "الإنترنت؟"]);
+const words = getWordTiming("كيف يعمل الإنترنت؟", 1000, 4000);
+assert.equal(words.length, 3);
+assert.equal(words[0].startMs, 1000);
+assert.equal(words.at(-1).endMs, 4000);
+assert.ok(words.every((word, index) => word.endMs > word.startMs && (index === 0 || word.startMs >= words[index - 1].endMs)));
+assert.throws(() => getWordTiming("نص", 200, 100), /invalid timing/i);
+assert.deepEqual(getWordTiming("", 0, 100), []);
+console.log("Arabic caption word timing tests passed (tokenization, monotonic timing, boundaries, invalid cue rejection).");
