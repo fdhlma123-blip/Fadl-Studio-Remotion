@@ -20,7 +20,7 @@ The artifact contains:
 - Portrait master MP4s in `out/*.mp4`.
 - Landscape variants in `out/platform/*/*-16x9.mp4`.
 - Square variants in `out/platform/*/*-1x1.mp4`.
-- Explainer frame captures, QA report, and SFX event manifest in `out/visual-qa/`.
+- Explainer frame captures, QA report, and SFX event manifest in `out/visual-qa/`.\n- Comprehensive `out/production-report.json` with every rendered file's dimensions, codecs, duration, audio peak, visual QA status, and SFX timing provenance.
 
 ## Output specifications
 
@@ -43,7 +43,7 @@ The artifact contains:
 - `scripts/generate-tts-word-timings.py` — Arabic TTS and word-boundary extraction.
 - `scripts/generate-event-sfx.py` — semantic SFX generation from word timings.
 - `.github/workflows/render.yml` — cloud production and validation pipeline.
-- `AGENTS.md` — required production rules for Codex and coding agents.
+- `AGENTS.md` — required production rules for Codex and coding agents.\n- `docs/VIDEO_BRIEF_TEMPLATE.md` — reusable intake and storyboard template.\n- `scripts/validate-project.cjs` — project manifest quality gate.\n- `scripts/production-report.cjs` — final multi-format delivery report.
 
 ## Quality and licensing
 
