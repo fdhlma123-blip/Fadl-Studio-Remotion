@@ -28,6 +28,10 @@ jobs:
           node -e 'const c = require("/tmp/captions.json"); if (c.length !== 2 || c[0].startMs !== 0 || c[1].startMs !== 1250 || /[\u064B-\u065F\u0670\u06D6-\u06ED]/.test(c[0].text) || c[0].text !== "مرحبا بالعالم") process.exit(1);'
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Test platform export generator
+        run: node scripts/test-platform-variants.cjs
+      - name: Test audio mix filter configuration
+        run: node scripts/test-audio-mix-config.cjs
       - name: Ensure browser
         run: npx remotion browser ensure
       - name: Generate Arabic TTS with word-level boundaries
@@ -86,6 +90,16 @@ jobs:
           done
       - name: Validate final media and audio peaks
         run: node scripts/validate-media.cjs out/*.mp4
+      - name: Generate landscape and square platform exports
+        run: |
+          mkdir -p out/platform
+          for id in $(jq -r '.scenes[].id' scenes.json); do
+            node scripts/make-platform-variants.cjs "out/$id.mp4" "out/platform/$id"
+          done
+      - name: Validate landscape platform exports
+        run: node scripts/validate-media.cjs --dimensions 1920x1080 out/platform/*/*-16x9.mp4
+      - name: Validate square platform exports
+        run: node scripts/validate-media.cjs --dimensions 1080x1080 out/platform/*/*-1x1.mp4
       - name: Extract and validate representative explainer frames
         run: |
           node scripts/visual-qa.cjs out/internet-explainer.mp4 public/captions/internet-explainer.json out/visual-qa
@@ -96,5 +110,6 @@ jobs:
           name: all-videos
           path: |
             out/*.mp4
+            out/platform/**/*.mp4
             out/visual-qa/**
           retention-days: 30
