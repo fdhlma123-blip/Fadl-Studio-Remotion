@@ -4,6 +4,7 @@
 
 | Stage | Implementation | Automated gate |
 |---|---|---|
+| Project brief and manifest | Audience, objective, platform, duration, ratio, narration, and visual asset requirements | Project manifest validator and brief template |
 | Narration timeline | Caption-cue anchored scene timeline | Timeline unit tests and caption validation |
 | Word timing | Edge TTS WordBoundary metadata | Exact timing tests; explicit cue fallback |
 | Captions | Arabic diacritic stripping and active-word highlight | SRT parser and caption tests |
