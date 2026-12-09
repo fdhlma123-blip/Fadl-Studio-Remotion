@@ -7,5 +7,5 @@ assert.ok(match, "voice chain must include a low-pass filter");
 assert.ok(Number(match[1]) <= 10000, "low-pass must stay safely below the 24 kHz source Nyquist frequency");
 assert.ok(source.includes("sidechaincompress="), "music must duck under narration");
 assert.ok(source.includes("amix=inputs=3"), "event SFX must be mixed with voice and ambience");
-assert.ok(source.includes("loudnorm=I=-16:TP=-1.5"), "final mix must be loudness-normalized with true-peak headroom");
-console.log("PASS audio mix config: safe voice filtering, ducking, SFX layer, and loudness normalization");
+assert.ok(source.includes("loudnorm=I=-14:TP=-1.5"), "mix target must be -14 LUFS integrated with -1.5 dBTP headroom");
+console.log("PASS audio mix config: safe voice filtering, ducking, SFX layer, and -14 LUFS normalization target");
