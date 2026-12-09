@@ -28,14 +28,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Ensure browser
         run: npx remotion browser ensure
-      - name: Generate Arabic TTS and SRT
+      - name: Generate Arabic TTS with word-level boundaries
         run: |
           python3 -m pip install --quiet edge-tts
-          mkdir -p audio
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            script=$(jq -r ".scenes[] | select(.id==\"$id\") | (.narrationScript // .script // .subtitle)" scenes.json)
-            voice=$(jq -r ".scenes[] | select(.id==\"$id\") | .voice" scenes.json)
-            edge-tts --voice "$voice" --text "$script" --write-media "audio/$id.mp3" --write-subtitles "audio/$id.srt"
+            script=$(jq -r --arg id "$id" '.scenes[] | select(.id==$id) | (.narrationScript // .script // .subtitle)' scenes.json)
+            voice=$(jq -r --arg id "$id" '.scenes[] | select(.id==$id) | .voice' scenes.json)
+            python3 scripts/generate-tts-word-timings.py --voice "$voice" --text "$script" --audio "audio/$id.mp3" --srt "audio/$id.srt" --words "audio/$id.words.json"
           done
       - name: Generate ambient music
         run: |
@@ -44,7 +43,7 @@ jobs:
         run: |
           mkdir -p public/captions
           for id in $(jq -r '.scenes[].id' scenes.json); do
-            node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json" 2>/dev/null || echo "[]" > "public/captions/$id.json"
+            node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json" "audio/$id.words.json"
           done
       - name: Test narration timeline engine
         run: node scripts/test-narrative-timeline.cjs

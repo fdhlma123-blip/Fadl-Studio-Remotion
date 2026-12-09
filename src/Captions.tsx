@@ -8,8 +8,8 @@ import {
 } from "remotion";
 import { getWordTiming } from "../scripts/caption-word-timing.cjs";
 
-type Caption = { text: string; startMs: number; endMs: number };
-
+type WordCue = { word: string; startMs: number; endMs: number };
+type Caption = { text: string; startMs: number; endMs: number; words?: WordCue[] };
 export const Captions: React.FC = () => {
   const { id, fps } = useVideoConfig();
   const [captions, setCaptions] = useState<Caption[]>([]);
@@ -33,9 +33,8 @@ export const Captions: React.FC = () => {
   const current = captions.find((c) => currentMs >= c.startMs && currentMs < c.endMs);
   if (!current) return null;
 
-  // SRT provides phrase-level timestamps. Word emphasis uses proportional estimated
-  // pacing until true forced-alignment word timestamps are available.
-  const wordTimings = getWordTiming(current.text, current.startMs, current.endMs);
+  // Prefer provider word-boundary timestamps; retain proportional fallback for imported SRT.
+  const wordTimings = getWordTiming(current.text, current.startMs, current.endMs, current.words);
   const activeWord = wordTimings.findIndex((word) => currentMs >= word.startMs && currentMs < word.endMs);
 
   return (
