@@ -4,7 +4,7 @@ import { Ad } from "./Ad";
 import { ChannelPowerAd } from "./ChannelPowerAd";
 import { InternetExplainer } from "./InternetExplainer";
 import scenesData from "../scenes.json";
-import { selectTheme } from "./themes/presets.cjs";
+import { selectOutputDirection } from "./visual/output-director.cjs";
 
 const FPS = 30;
 
@@ -24,7 +24,7 @@ export const RemotionRoot: React.FC = () => {
               width={1080}
               height={1920}
               defaultProps={{
-                themeId: selectTheme(`${scene.title} ${scene.subtitle} ${"narrationScript" in scene ? scene.narrationScript : ""}`),
+                ...selectOutputDirection(`${scene.title} ${scene.subtitle}`, "narrationScript" in scene ? scene.narrationScript : ""),
               }}
             />
           );
