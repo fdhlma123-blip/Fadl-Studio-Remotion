@@ -30,6 +30,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Test platform export generator
         run: node scripts/test-platform-variants.cjs
+      - name: Test audio mix filter configuration
+        run: node scripts/test-audio-mix-config.cjs
       - name: Ensure browser
         run: npx remotion browser ensure
       - name: Generate Arabic TTS with word-level boundaries
