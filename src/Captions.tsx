@@ -33,8 +33,7 @@ export const Captions: React.FC = () => {
   const current = captions.find((c) => currentMs >= c.startMs && currentMs < c.endMs);
   if (!current) return null;
 
-  // SRT provides phrase-level timestamps. Word emphasis uses proportional estimated
-  // pacing until true forced-alignment word timestamps are available.
+  // Prefer provider word-boundary timestamps; retain proportional fallback for imported SRT.
   const wordTimings = getWordTiming(current.text, current.startMs, current.endMs, current.words);
   const activeWord = wordTimings.findIndex((word) => currentMs >= word.startMs && currentMs < word.endMs);
 
