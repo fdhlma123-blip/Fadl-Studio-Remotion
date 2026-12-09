@@ -94,6 +94,11 @@ jobs:
           for id in $(jq -r '.scenes[].id' scenes.json); do
             npx remotion render "$id" "out/$id.mp4"
           done
+      - name: Render caption-synchronized semantic visual cue smoke test
+        run: |
+          mkdir -p out/qa
+          npx remotion render visual-cue-smoke-test out/qa/visual-cue-smoke-test.mp4
+          node scripts/test-rendered-visual-cue.cjs out/qa/visual-cue-smoke-test.mp4 out/qa
       - name: Mix narration with ducked ambient bed
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
