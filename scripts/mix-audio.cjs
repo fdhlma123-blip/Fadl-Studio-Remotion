@@ -34,7 +34,7 @@ const filter = [
 ].join(";");
 
 const result = spawnSync("ffmpeg", [
-  "-y", "-i", video, "-i", voice, "-i", music,
+  "-y", "-i", video, "-i", voice, "-i", music, ...(sfx ? ["-i", sfx] : []),
   "-filter_complex", filter,
   "-map", "0:v:0", "-map", "[a]",
   "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
