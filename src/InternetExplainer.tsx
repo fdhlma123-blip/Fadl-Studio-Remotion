@@ -156,6 +156,35 @@ const SceneFrame: React.FC<{
   );
 };
 
+const SceneTransition: React.FC = () => {
+  const frame = useCurrentFrame();
+  const translateX = interpolate(frame, [0, 8, 15], [-115, 0, 115], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const opacity = interpolate(frame, [0, 3, 12, 15], [0, 0.82, 0.82, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden", zIndex: 20 }}>
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          left: "17.5%",
+          width: "65%",
+          opacity,
+          transform: `translateX(${translateX}%) skewX(-12deg)`,
+          background: `linear-gradient(100deg, transparent 0%, ${ACCENT} 42%, ${BLUE} 58%, transparent 100%)`,
+          filter: "blur(3px)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
 const DeviceScene: React.FC = () => {
   const frame = useCurrentFrame();
   const typedAddress = "https://example.com".slice(0, Math.floor(interpolate(frame, [0, 30], [0, 19], { extrapolateRight: "clamp" })));
@@ -497,6 +526,16 @@ export const InternetExplainer: React.FC<{ themeId?: ThemeId }> = ({ themeId = "
       <Sequence from={timeline[6]} durationInFrames={sceneDuration(6)} name="07 - narration synced">
         <SummaryScene />
       </Sequence>
+      {timeline.slice(1).map((start, index) => (
+        <Sequence
+          key={`transition-${index}`}
+          from={Math.max(0, start - 8)}
+          durationInFrames={16}
+          name={`transition ${index + 1}`}
+        >
+          <SceneTransition />
+        </Sequence>
+      ))}
       <Captions />
     </AbsoluteFill>
   );
