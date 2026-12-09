@@ -1,6 +1,6 @@
 "use strict";
 
-const splitCaptionWords = (text) => String(text || "").trim().split(/\\s+/u).filter(Boolean);
+const splitCaptionWords = (text) => String(text || "").trim().split(/\s+/u).filter(Boolean);
 
 const stripArabicDiacritics = (text) =>
   String(text || "").replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "").replace(/\u0640/g, "");
