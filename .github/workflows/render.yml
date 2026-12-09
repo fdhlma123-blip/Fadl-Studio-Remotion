@@ -95,9 +95,9 @@ jobs:
             node scripts/make-platform-variants.cjs "out/$id.mp4" "out/platform/$id"
           done
       - name: Validate landscape platform exports
-        run: node scripts/validate-media.cjs --dimensions 1920x1080 out/platform/*-16x9.mp4
+        run: node scripts/validate-media.cjs --dimensions 1920x1080 out/platform/*/*-16x9.mp4
       - name: Validate square platform exports
-        run: node scripts/validate-media.cjs --dimensions 1080x1080 out/platform/*-1x1.mp4
+        run: node scripts/validate-media.cjs --dimensions 1080x1080 out/platform/*/*-1x1.mp4
       - name: Extract and validate representative explainer frames
         run: |
           node scripts/visual-qa.cjs out/internet-explainer.mp4 public/captions/internet-explainer.json out/visual-qa
