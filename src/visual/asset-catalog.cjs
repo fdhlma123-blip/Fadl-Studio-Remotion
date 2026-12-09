@@ -8,6 +8,23 @@ const VISUAL_ASSETS = Object.freeze([
   { id: "server-rack", terms: ["الخادم", "السيرفر", "يستضيف الموقع"], icon: "server", motion: "rack-processing-and-resource-reveal", assetType: "original-svg-and-shapes" },
   { id: "browser-assembly", terms: ["المتصفح", "يرسم الصفحة", "يعيد المتصفح", "يجمعها"], icon: "browser", motion: "progressive-page-assembly", assetType: "original-svg-and-ui" },
   { id: "process-recap", terms: ["كل ذلك", "هكذا يعمل الإنترنت", "رحلة كاملة"], icon: "browser", motion: "staggered-process-recap", assetType: "original-svg-and-shapes" },
+  { id: "satellite-orbit", terms: ["قمر صناعي", "الأقمار الصناعية", "مدار", "satellite", "orbit"], icon: "satellite", motion: "orbital-path-and-signal-beam", assetType: "original-svg-and-shapes" },
+  { id: "brain-sleep", terms: ["الدماغ", "المخ", "النوم", "brain", "sleep"], icon: "brain", motion: "neural-pulse-and-sleep-cycle", assetType: "original-svg-and-shapes" },
+  { id: "memory-chip", terms: ["ذاكرة ram", "ذاكرة الوصول العشوائي", "رام", "ram", "memory"], icon: "cpu", motion: "memory-cell-fill-and-data-flow", assetType: "original-svg-and-shapes" },
+  { id: "android-interface", terms: ["أندرويد", "اندرويد", "android", "تطبيق أندرويد"], icon: "smartphone", motion: "screen-tap-and-ui-transition", assetType: "original-svg-and-ui" },
+  { id: "ai-neural-network", terms: ["ذكاء اصطناعي", "تعلم آلي", "شبكة عصبية", "artificial intelligence", "machine learning"], icon: "brain-circuit", motion: "node-propagation-and-network-pulse", assetType: "original-svg-and-shapes" },
+  { id: "database-storage", terms: ["قاعدة بيانات", "تخزين", "ssd", "قرص صلب", "database", "storage"], icon: "database", motion: "stacked-records-and-storage-fill", assetType: "original-svg-and-shapes" },
+  { id: "cloud-computing", terms: ["الحوسبة السحابية", "السحابة", "cloud computing", "cloud"], icon: "cloud", motion: "cloud-nodes-and-synchronized-data", assetType: "original-svg-and-shapes" },
+  { id: "security-shield", terms: ["تشفير", "حماية", "كلمة مرور", "قفل", "encryption", "security"], icon: "shield", motion: "shield-draw-and-lock-pulse", assetType: "original-svg-and-shapes" },
+  { id: "battery-energy", terms: ["بطارية", "شحن", "طاقة البطارية", "battery", "charging"], icon: "battery", motion: "charge-fill-and-energy-flow", assetType: "original-svg-and-shapes" },
+  { id: "map-navigation", terms: ["خريطة", "ملاحة", "gps", "إحداثيات", "navigation", "map"], icon: "map", motion: "map-draw-and-route-trace", assetType: "original-svg-and-shapes" },
+  { id: "finance-ledger", terms: ["مخزون", "ديون", "رصيد", "مبيعات", "محاسبة", "inventory", "debt", "finance"], icon: "wallet", motion: "counter-roll-and-ledger-reveal", assetType: "original-svg-and-ui" },
+  { id: "heart-health", terms: ["قلب", "نبض", "صحة", "طب", "medical", "health"], icon: "heart-pulse", motion: "pulse-trace-and-vital-readout", assetType: "original-svg-and-shapes" },
+  { id: "atom-science", terms: ["ذرة", "جزيء", "كيمياء", "atom", "molecule", "chemistry"], icon: "atom", motion: "orbiting-particles-and-bond-build", assetType: "original-svg-and-shapes" },
+  { id: "clock-time", terms: ["ساعة", "وقت", "توقيت", "clock", "time"], icon: "clock", motion: "clock-hand-sweep-and-time-lapse", assetType: "original-svg-and-shapes" },
+  { id: "vehicle-transport", terms: ["سيارة", "مركبة", "طريق", "مواصلات", "vehicle", "transport"], icon: "car", motion: "vehicle-path-and-route-lines", assetType: "original-svg-and-shapes" },
+  { id: "weather-climate", terms: ["طقس", "مناخ", "درجة الحرارة", "weather", "climate"], icon: "cloud-sun", motion: "weather-state-transition", assetType: "original-svg-and-shapes" },
+  { id: "book-learning", terms: ["كتاب", "تعليم", "درس", "مدرسة", "education", "learning"], icon: "book-open", motion: "page-turn-and-knowledge-build", assetType: "original-svg-and-shapes" },
 ]);
 
 const normalize = (value) => String(value || "")
