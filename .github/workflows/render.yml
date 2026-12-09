@@ -25,6 +25,10 @@ jobs:
         run: node scripts/validate-project.cjs scenes.json
       - name: Test adaptive visual themes
         run: node scripts/test-theme-presets.cjs
+      - name: Test intelligent visual art direction
+        run: node scripts/test-output-director.cjs
+      - name: Test production QA fail-closed behavior
+        run: node scripts/test-production-qa.cjs
       - name: Test Arabic subtitle parser
         run: |
           printf '1\r\n00:00:00,000 --> 00:00:01,000\r\nمَرْحَبًا بِالعَالَمِ\r\n\r\n2\r\n00:00:01,250 --> 00:00:02,500\r\nرِحْلَةُ البَيَانَاتِ\r\n' > /tmp/sample.srt
@@ -110,6 +114,8 @@ jobs:
         run: |
           node scripts/visual-qa.cjs out/internet-explainer.mp4 public/captions/internet-explainer.json out/visual-qa
           cp audio/sfx/internet-explainer.events.json out/visual-qa/sfx-events.json
+      - name: Run full visual and audio QA across every scene and ratio
+        run: node scripts/production-qa.cjs scenes.json out
       - name: Build comprehensive production report
         run: node scripts/production-report.cjs scenes.json out
       - name: Upload all videos
@@ -120,5 +126,6 @@ jobs:
             out/*.mp4
             out/platform/**/*.mp4
             out/visual-qa/**
+            out/production-qa/**
             out/production-report.json
           retention-days: 30
