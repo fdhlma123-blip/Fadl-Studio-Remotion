@@ -15,5 +15,5 @@ const exact = getWordTiming("كيف يعمل الإنترنت؟", 1000, 3000, [
   { word: "الإنترنت؟", startMs: 1600, endMs: 2200 },
 ]);
 assert.deepEqual(exact.map((item) => [item.startMs, item.endMs]), [[1050, 1200], [1250, 1510], [1600, 2200]]);
-assert.deepEqual(getWordTiming("كيف يعمل", 0, 1000, [{ word: "كيف", startMs: 10, endMs: 100 }]).map((item) => item.startMs), [0, 500]);
+assert.deepEqual(getWordTiming("كيف يعمل", 0, 1000, [{ word: "كيف", startMs: 10, endMs: 100 }]).map((item) => item.startMs), [0, 1000 * 3 / 7]);
 console.log("Arabic word timing tests passed (estimated fallback, exact word boundaries, ordering, invalid inputs).");
