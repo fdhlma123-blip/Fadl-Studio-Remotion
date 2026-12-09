@@ -10,6 +10,7 @@ assert.ok(source.includes("amix=inputs=3"), "event SFX must be mixed with voice 
 assert.ok(source.includes("print_format=json"), "the mix must be measured before encoding");
 assert.ok(source.includes("measured_I=") && source.includes("measured_TP="), "the second pass must use measured loudness values");
 assert.ok(source.includes("linear=true"), "the second pass must use measured linear normalization where possible");
+assert.ok(source.includes("atrim=duration="), "voice audio must be trimmed to the video duration before analysis");
 assert.ok(source.includes("apad=whole_dur="), "analysis and output audio must be padded only to the video duration");
 assert.ok(fs.existsSync("scripts/validate-audio-loudness.cjs"), "a final encoded-audio loudness gate is required");
 console.log("PASS two-pass audio mix configuration and final loudness gate");
