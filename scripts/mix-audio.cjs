@@ -28,7 +28,7 @@ const fadeOutStart = Math.max(0, videoDuration - 1.5);
 const inputs = ["-i", video, "-i", voice, "-i", music, ...(sfx ? ["-i", sfx] : [])];
 
 const mixGraph = [
-  "[1:a]highpass=f=75,lowpass=f=10000,acompressor=threshold=0.125:ratio=2.5:attack=15:release=180,apad=whole_dur=" + videoDuration.toFixed(3) + "[voice]",
+  "[1:a]highpass=f=75,lowpass=f=10000,acompressor=threshold=0.125:ratio=2.5:attack=15:release=180,atrim=duration=" + videoDuration.toFixed(3) + "[voice]",
   "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.18,afade=t=in:st=0:d=1.2,afade=t=out:st=" + fadeOutStart.toFixed(3) + ":d=1.5[bed]",
   "[bed][1:a]sidechaincompress=threshold=0.025:ratio=8:attack=20:release=450[ducked]",
   sfx ? "[3:a]volume=0.16[sfx];[voice][ducked][sfx]amix=inputs=3:duration=first:dropout_transition=2[mixed]" : "[voice][ducked]amix=inputs=2:duration=first:dropout_transition=2[mixed]",
