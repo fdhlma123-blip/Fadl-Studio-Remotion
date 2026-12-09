@@ -4,7 +4,7 @@ This repository is a cloud-rendered Arabic motion-graphics studio. Work in GitHu
 
 ## Before producing a video
 
-1. Read `scenes.json`, `src/Root.tsx`, the relevant composition, the theme catalogue, and the visual asset catalogue.
+1. Read `AGENTS.md`, `docs/VIDEO_BRIEF_TEMPLATE.md`, `scenes.json`, `src/Root.tsx`, the relevant composition, the theme catalogue, and the visual asset catalogue.
 2. Interpret the brief: subject, audience, learning or sales objective, platform, target duration, and output ratio. If a detail is not supplied, choose a sensible default and record it in the project brief instead of blocking on unnecessary questions.
 3. Create a coherent Arabic narration and storyboard. Keep the spoken narration naturally diacritized where needed for TTS. Generate subtitle text from the SRT pipeline; the subtitle parser removes Arabic diacritics and tatweel from captions only.
 4. Give each scene a clear purpose, one dominant visual metaphor, a matching icon/shape/UI illustration, and a motion recipe tied to the narration. Avoid repeating the same composition in every scene.
@@ -30,14 +30,14 @@ This repository is a cloud-rendered Arabic motion-graphics studio. Work in GitHu
 
 Run the full CI pipeline. A production change is not complete until all of these pass:
 
-1. TypeScript and script tests.
-2. Arabic subtitle parsing and diacritic-removal tests.
-3. Narration timeline and word-boundary tests.
-4. Semantic visual-asset coverage validation.
-5. Full cloud render and audio/SFX mix.
-6. H.264/AAC, dimensions, duration, sample-rate, and audio-peak validation.
-7. Representative-frame visual QA and final recap-frame check.
-8. Platform export validation for 9:16, 16:9, and 1:1 deliverables.
+1. Project manifest validation (unique scene IDs, Arabic narration, supported Edge TTS voice, valid duration, and scene visual manifest).\n2. TypeScript and script tests.
+3. Arabic subtitle parsing and diacritic-removal tests.
+4. Narration timeline and word-boundary tests.
+5. Semantic visual-asset coverage validation.
+6. Full cloud render and audio/SFX mix.
+7. H.264/AAC, dimensions, duration, sample-rate, and audio-peak validation.
+8. Representative-frame visual QA and final recap-frame check.
+9. Platform export validation for 9:16, 16:9, and 1:1 deliverables.\n10. A comprehensive production report covering every scene and output ratio, plus visual QA and SFX provenance.
 
 Do not merge a pull request while any required check is pending or failing. Inspect generated artifacts with FFprobe and representative frames before claiming success. Distinguish automated technical QA from a human review of every frame and the full audio.
 
