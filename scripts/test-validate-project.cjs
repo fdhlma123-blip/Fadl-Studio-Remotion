@@ -28,4 +28,5 @@ assert.ok(missingVisuals.errors.some((error) => error.includes("visualAssets man
 const noArabic = validateProject({ scenes: [{ ...validScene, narrationScript: "This is English only" }] });
 assert.ok(noArabic.errors.some((error) => error.includes("Arabic text")));
 assert.equal(validateProject({ scenes: [] }).valid, false);
+assert.equal(validateProject({ scenes: [{ ...validScene, id: "channel-power-ad", type: "channel-ad", narrationScript: undefined, script: "هذه قناتنا وهذا إعلاننا." }] }).valid, true);
 console.log("PASS project validation: IDs, Arabic narration, voice, duration, scene type, and visual manifest");
