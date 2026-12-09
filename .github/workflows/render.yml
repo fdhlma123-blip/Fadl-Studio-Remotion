@@ -50,6 +50,8 @@ jobs:
         run: node scripts/test-production-report.cjs
       - name: Test audio mix filter configuration
         run: node scripts/test-audio-mix-config.cjs
+      - name: Test final audio loudness validation
+        run: node scripts/test-validate-audio-loudness.cjs
       - name: Ensure browser
         run: npx remotion browser ensure
       - name: Generate Arabic TTS with word-level boundaries
