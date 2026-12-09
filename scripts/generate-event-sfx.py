@@ -43,7 +43,7 @@ def build_events(captions):
                 continue
             events.append({"kind": kind, "startMs": max(0, start_ms), "timingSource": "word-boundary" if word_match else "caption-cue"})
             last_by_kind[kind] = start_ms
-    return events
+    return sorted(events, key=lambda event: event["startMs"])
 
 def synthesize(events, duration_ms):
     total = max(1, int(SAMPLE_RATE * duration_ms / 1000))
