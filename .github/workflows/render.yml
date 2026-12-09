@@ -27,6 +27,8 @@ jobs:
         run: node scripts/test-theme-presets.cjs
       - name: Test intelligent visual art direction
         run: node scripts/test-output-director.cjs
+      - name: Test director-led production contract
+        run: node scripts/test-director-contract.cjs
       - name: Test Fadl Studio product advertisement
         run: node scripts/test-studio-product-ad.cjs
       - name: Test smart visual scene renderer
