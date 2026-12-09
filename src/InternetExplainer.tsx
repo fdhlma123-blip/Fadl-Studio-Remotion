@@ -461,7 +461,7 @@ const SummaryScene: React.FC = () => {
   );
 };
 
-export const InternetExplainer: React.FC<{ themeId?: ThemeId }> = ({ themeId = "midnight-circuit" }) => {
+export const InternetExplainer: React.FC<{ themeId?: ThemeId; directionId?: string; layout?: string; motion?: string; graphic?: string; visualAssets?: string[]; selection?: string }> = ({ themeId = "midnight-circuit", directionId = "technical-diagram", layout = "diagram", motion = "trace-and-build", graphic = "nodes-and-paths", visualAssets = [], selection = "semantic" }) => {
   const { fps } = useVideoConfig();
   const theme = getTheme(themeId);
   const themeStyle = {
@@ -504,7 +504,7 @@ export const InternetExplainer: React.FC<{ themeId?: ThemeId }> = ({ themeId = "
   const sceneDuration = (index: number) => resolvedTimeline.durations[index];
 
   return (
-    <AbsoluteFill style={{ backgroundColor: BG, ...themeStyle }}>
+    <AbsoluteFill data-art-direction={directionId} data-layout={layout} data-motion-profile={motion} data-graphic-language={graphic} data-direction-source={selection} data-visual-assets={visualAssets.join(",")} style={{ backgroundColor: BG, ...themeStyle }}>
       <Sequence from={timeline[0]} durationInFrames={sceneDuration(0)} name="01 - narration synced">
         <DeviceScene />
       </Sequence>
