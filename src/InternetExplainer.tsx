@@ -22,7 +22,7 @@ const INK = "var(--theme-ink, #F4F7FA)";
 const MUTED = "var(--theme-muted, #A8BAC8)";
 const ACCENT = "var(--theme-accent, #63E6BE)";
 const BLUE = "var(--theme-blue, #72B7FF)";
-const LINE = "var(--theme-line, var(--theme-line, #31516A))";
+const LINE = "var(--theme-line, #31516A)";
 
 type ConceptKind = "device" | "router" | "dns" | "network" | "server" | "browser";
 
