@@ -10,7 +10,7 @@ const files = [];
 for (let index = 0; index < args.length; index += 1) {
   if (args[index] === "--dimensions") {
     const value = args[index + 1] || "";
-    const match = value.match(/^(\\d+)x(\\d+)$/);
+    const match = value.match(/^(\d+)x(\d+)$/);
     if (!match) {
       console.error("Expected --dimensions WIDTHxHEIGHT");
       process.exit(2);
