@@ -45,8 +45,19 @@ jobs:
           for id in $(jq -r '.scenes[].id' scenes.json); do
             node scripts/srt-to-captions.js "audio/$id.srt" "public/captions/$id.json" "audio/$id.words.json"
           done
+      - name: Generate narration-synced event sound effects
+        run: |
+          mkdir -p audio/sfx
+          for id in $(jq -r '.scenes[].id' scenes.json); do
+            duration=$(jq -r --arg id "$id" '.scenes[] | select(.id==$id) | .durationInSeconds' scenes.json)
+            python3 scripts/generate-event-sfx.py --captions "public/captions/$id.json" --duration-ms "$((duration * 1000))" --output "audio/sfx/$id.wav"
+          done
       - name: Test narration timeline engine
         run: node scripts/test-narrative-timeline.cjs
+      - name: Test event sound-effect generator
+        run: python3 scripts/test-generate-event-sfx.py
+      - name: Test visual QA timeline
+        run: node scripts/test-visual-qa.cjs
       - name: Test Arabic caption word timing
         run: node scripts/test-caption-word-timing.cjs
       - name: Validate explainer captions and timeline source
@@ -61,15 +72,19 @@ jobs:
         run: |
           for id in $(jq -r '.scenes[].id' scenes.json); do
             if [ -f "audio/$id.mp3" ]; then
-              node scripts/mix-audio.cjs "out/$id.mp4" "audio/$id.mp3" "audio/ambient.mp3" "out/${id}-final.mp4"
+              node scripts/mix-audio.cjs "out/$id.mp4" "audio/$id.mp3" "audio/ambient.mp3" "out/${id}-final.mp4" "audio/sfx/$id.wav"
               mv "out/${id}-final.mp4" "out/$id.mp4"
             fi
           done
       - name: Validate final media and audio peaks
         run: node scripts/validate-media.cjs out/*.mp4
+      - name: Extract and validate representative explainer frames
+        run: node scripts/visual-qa.cjs out/internet-explainer.mp4 public/captions/internet-explainer.json out/visual-qa
       - name: Upload all videos
         uses: actions/upload-artifact@v4
         with:
           name: all-videos
-          path: out/*.mp4
+          path: |
+            out/*.mp4
+            out/visual-qa/**
           retention-days: 30
